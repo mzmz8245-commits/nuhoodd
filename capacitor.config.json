@@ -3,6 +3,8 @@
   "appName": "Nuhood",
   "webDir": "dist",
   "server": {
-    "androidScheme": "https"
+    "url": "https://nuhoodd.vercel.app",
+    "cleartext": false,
+    "allowNavigation": ["*.vercel.app", "*.supabase.co"]
   }
 }
