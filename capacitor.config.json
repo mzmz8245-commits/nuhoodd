@@ -1,0 +1,8 @@
+{
+  "appId": "com.mazo.nuhood",
+  "appName": "Nuhood",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

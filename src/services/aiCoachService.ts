@@ -44,20 +44,53 @@ export async function askAiCoach(
   store: NuhoodStore
 ): Promise<string> {
   const context = buildCoachContext(store);
-  const response = await fetch('/api/coach', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      prompt,
-      history: history.slice(-10).map((m) => ({ role: m.role, content: m.content })),
-      context,
-    }),
-  });
+  const apiKey =
+    (import.meta as any).env?.VITE_GEMINI_API_KEY ||
+    localStorage.getItem('nuhood_gemini_api_key') ||
+    '';
 
-  const data = (await response.json()) as { reply?: string; error?: string };
-  if (!response.ok || !data.reply) {
-    throw new Error(data.error || 'Failed to get response from AI Coach');
+  if (!apiKey) {
+    throw new Error(
+      context.language === 'ar'
+        ? 'مفتاح Gemini API غير مضاف في إعدادات التطبيق.'
+        : 'Gemini API key is missing in app configuration.'
+    );
   }
 
-  return data.reply;
+  const systemPrompt =
+    context.language === 'ar'
+      ? `أنت المساعد الشخصي الذكي داخل تطبيق "نُهوض" لإدارة الحياة. أجب بأسلوب عملي، مشجع، ومختصر باللغة العربية بناءً على بيانات المستخدم الحية التالية:\n${JSON.stringify(context)}`
+      : `You are the personal AI Coach inside the "Nuhood" Life OS app. Give practical, motivating, and concise advice based on the user's live metrics:\n${JSON.stringify(context)}`;
+
+  const contents = [
+    ...history.slice(-10).map((m) => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content }],
+    })),
+    {
+      role: 'user',
+      parts: [{ text: prompt }],
+    },
+  ];
+
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents,
+      }),
+    }
+  );
+
+  const data = await response.json();
+  const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+  if (!response.ok || !reply) {
+    throw new Error(data?.error?.message || 'Failed to get response from Gemini AI Coach');
+  }
+
+  return reply.trim();
 }

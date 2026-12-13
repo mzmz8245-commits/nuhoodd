@@ -4,6 +4,8 @@ on:
   repository_dispatch:
     types: [new-feedback]
   workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
 
 permissions:
   contents: write
