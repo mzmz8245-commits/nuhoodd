@@ -1,0 +1,6 @@
+{
+  "name": "نُهوض | Nuhood",
+  "description": "Bilingual Arabic RTL / English LTR luxury personal life-management system covering worship, academics, fitness, habits, projects, AI coaching, and feedback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

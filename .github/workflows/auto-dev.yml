@@ -1,0 +1,38 @@
+name: Nuhood Autonomous AI Developer
+
+on:
+  repository_dispatch:
+    types: [new-feedback]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Run AI Developer Agent
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/ai-agent.mjs
+
+      - name: Commit and push AI updates
+        run: |
+          git config user.name "Nuhood AI Agent"
+          git config user.email "agent@nuhood.app"
+          git add -A
+          git diff --staged --quiet || (git commit -m "feat(ai): implement user feedback update" && git push)

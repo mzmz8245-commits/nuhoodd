@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #F6F3EE;
+  --bg-surface: #FFFFFF;
+  --bg-surface-inner: #F6F3EE;
+  --border-hairline: #E6E0D6;
+  --text-primary: #181512;
+  --text-secondary: #6E675F;
+  --accent-champagne: #B38F5B;
+  --accent-champagne-soft: rgba(179, 143, 91, 0.14);
+  --pill-bg: #181512;
+  --pill-text: #F6F3EE;
+  --emerald-accent: #10B981;
+}
+
+html.dark {
+  --bg-canvas: #0D0B09;
+  --bg-surface: rgba(22, 19, 16, 0.9);
+  --bg-surface-inner: #120F0C;
+  --border-hairline: rgba(243, 239, 234, 0.08);
+  --text-primary: #F3EFEA;
+  --text-secondary: #9A9187;
+  --accent-champagne: #D8C3A5;
+  --accent-champagne-soft: rgba(216, 195, 165, 0.16);
+  --pill-bg: #F3EFEA;
+  --pill-text: #120F0C;
+  --emerald-accent: #10B981;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  html[dir="rtl"] {
+    font-family: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+}
+
+.font-editorial {
+  font-family: "Playfair Display", "Amiri", Georgia, serif;
+}
+
+html[dir="rtl"] .font-editorial {
+  font-family: "Amiri", "Playfair Display", Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.ambient-obsidian-glow {
+  background: radial-gradient(
+    circle at 15% 0%,
+    rgba(196, 154, 108, 0.12),
+    transparent 55%
+  );
+}
+
+html:not(.dark) .ambient-obsidian-glow {
+  background: radial-gradient(
+    circle at 15% 0%,
+    rgba(196, 154, 108, 0.1),
+    transparent 55%
+  );
+}
+
+.luxury-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.luxury-inner {
+  background-color: var(--bg-surface-inner);
+  border: 1px solid var(--border-hairline);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
