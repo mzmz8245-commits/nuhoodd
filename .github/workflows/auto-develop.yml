@@ -1,5 +1,7 @@
 name: Autonomous Nuhood Safe Staging & Deploy
 on:
+  push:
+    branches: [ main ]
   repository_dispatch:
     types: [nuhood-feedback]
   workflow_dispatch:
