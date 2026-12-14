@@ -14,7 +14,7 @@ const headers = {
   'Content-Type': 'application/json'
 };
 
-const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback?status=neq.تم التنفيذ&order=created_at.desc&limit=1`, { headers });
+const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback?status=eq.Pending&order=created_at.desc&limit=1`, { headers });
 const reports = await res.json();
 if (!Array.isArray(reports) || reports.length === 0) {
   console.log('No pending reports found.');
@@ -161,6 +161,6 @@ if (runtimeCrash) {
 await fetch(`${SUPABASE_URL}/rest/v1/feedback?id=eq.${report.id}`, {
   method: 'PATCH',
   headers,
-  body: JSON.stringify({ status: 'تم التنفيذ' })
+  body: JSON.stringify({ status: 'Published' })
 });
 console.log('SUCCESS! Real verified feature ready to deploy:', parsed.summary);
