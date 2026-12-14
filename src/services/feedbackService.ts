@@ -120,7 +120,10 @@ export const feedbackService: FeedbackRepository = {
   },
 
   async // disabled fake client-side auto-deploy: Promise<FeedbackItem | null> {
-    if (supabase) {
+  },
+
+  async advanceStatus(id: string, nextStatus: FeedbackStatus): Promise<FeedbackItem | null> {
+    if (supabase)
       const { data, error } = await supabase
         .from('feedback')
         .update({ status: nextStatus })
