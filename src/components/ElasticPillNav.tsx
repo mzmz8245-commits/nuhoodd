@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   MessageSquarePlus,
   MoonStar,
+  Settings,
 } from 'lucide-react';
 import type { Language, ModuleId } from '../types/nuhood';
 import {
@@ -28,6 +29,7 @@ export const MODULE_ORDER: ModuleId[] = [
   'projects',
   'ai-coach',
   'feedback',
+  'settings',
 ];
 
 export const MODULE_ICONS: Record<ModuleId, React.ComponentType<{ className?: string }>> = {
@@ -39,6 +41,7 @@ export const MODULE_ICONS: Record<ModuleId, React.ComponentType<{ className?: st
   projects: FolderKanban,
   'ai-coach': Bot,
   feedback: MessageSquarePlus,
+  settings: Settings,
 };
 
 interface ElasticPillNavProps {

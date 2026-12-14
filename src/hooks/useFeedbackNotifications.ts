@@ -1,43 +1,25 @@
 import { useEffect, useState } from 'react';
-import type { FeedbackItem, FeedbackMessage, FeedbackNotification } from '../types/nuhood';
+import type {
+  FeedbackItem,
+  FeedbackMessage,
+  FeedbackNotification,
+  NotificationPreferences,
+} from '../types/nuhood';
 import type { TranslationBundle } from '../i18n/translations';
 import { feedbackMessageService } from '../services/feedbackMessageService';
 import { feedbackService } from '../services/feedbackService';
-import { showFeedbackNotification } from '../services/pushNotificationService';
 import { supabase } from '../services/supabaseClient';
 
 const SEEN_KEYS_STORAGE = 'nuhood_feedback_seen_notifications_v1';
-const PENDING_STORAGE = 'nuhood_feedback_pending_notifications_v1';
 const RECENT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-function readStringSet(key: string): Set<string> {
-  if (typeof window === 'undefined') return new Set();
+function readSeenKeys(): Set<string> {
   try {
-    const stored = localStorage.getItem(key);
+    const stored = localStorage.getItem(SEEN_KEYS_STORAGE);
     const values: unknown = stored ? JSON.parse(stored) : [];
     return new Set(Array.isArray(values) ? values.filter((value) => typeof value === 'string') : []);
   } catch {
     return new Set();
-  }
-}
-
-function readPendingNotifications(): FeedbackNotification[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const stored = localStorage.getItem(PENDING_STORAGE);
-    const values: unknown = stored ? JSON.parse(stored) : [];
-    return Array.isArray(values) ? (values as FeedbackNotification[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function persistPendingNotifications(notifications: FeedbackNotification[]): void {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(PENDING_STORAGE, JSON.stringify(notifications));
-  } catch {
-    // Notifications remain available for the current app session.
   }
 }
 
@@ -50,7 +32,7 @@ function createNotification(
 ): FeedbackNotification {
   return {
     id: `${kind}:${report.id}:${eventId}`,
-    feedbackId: report.id,
+    category: 'feedback',
     title: report.title,
     body:
       kind === 'ai'
@@ -60,18 +42,22 @@ function createNotification(
   };
 }
 
-export function useFeedbackNotifications(translations: TranslationBundle['feedback']) {
-  const [notifications, setNotifications] = useState<FeedbackNotification[]>(
-    readPendingNotifications
-  );
+export function useFeedbackNotifications(
+  translations: TranslationBundle['feedback'],
+  preferences: NotificationPreferences,
+  onNotification: (notification: FeedbackNotification) => void
+) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!preferences.enabled || !preferences.categories.feedback) return;
+
     let active = true;
     let hasInitialSnapshot = false;
     let isRefreshing = false;
     let previousMessageIds = new Set<string>();
     let previousStatuses = new Map<string, FeedbackItem['status']>();
+    const seenKeys = readSeenKeys();
 
     const refresh = async () => {
       if (isRefreshing) return;
@@ -112,41 +98,15 @@ export function useFeedbackNotifications(translations: TranslationBundle['feedba
           }
         }
 
-        const seenKeys = readStringSet(SEEN_KEYS_STORAGE);
-        const unseen = candidates.filter((notification) => !seenKeys.has(notification.id));
-        if (unseen.length > 0) {
-          unseen.forEach((notification) => seenKeys.add(notification.id));
-          try {
-            localStorage.setItem(SEEN_KEYS_STORAGE, JSON.stringify([...seenKeys].slice(-1000)));
-          } catch {
-            // In-session de-duplication still applies through the previous snapshot.
-          }
-
-          setNotifications((current) => {
-            const existingIds = new Set(current.map((notification) => notification.id));
-            const next = [...current, ...unseen.filter((notification) => !existingIds.has(notification.id))]
-              .slice(-20);
-            persistPendingNotifications(next);
-            return next;
-          });
-
-          for (const notification of unseen) {
-            try {
-              await showFeedbackNotification(
-                translations.notificationTitle,
-                notification.body,
-                notification.id
-              );
-            } catch (notificationError) {
-              if (active) {
-                setError(
-                  notificationError instanceof Error
-                    ? notificationError.message
-                    : 'Unable to display a browser notification.'
-                );
-              }
-            }
-          }
+        for (const notification of candidates) {
+          if (seenKeys.has(notification.id)) continue;
+          seenKeys.add(notification.id);
+          onNotification(notification);
+        }
+        try {
+          localStorage.setItem(SEEN_KEYS_STORAGE, JSON.stringify([...seenKeys].slice(-1000)));
+        } catch {
+          // In-session de-duplication still applies through seenKeys.
         }
 
         previousMessageIds = new Set(messages.map((message: FeedbackMessage) => message.id));
@@ -181,25 +141,13 @@ export function useFeedbackNotifications(translations: TranslationBundle['feedba
         () => void refresh()
       )
       .subscribe();
+
     return () => {
       active = false;
       window.clearInterval(intervalId);
       if (channel) void supabase?.removeChannel(channel);
     };
-  }, [translations]);
+  }, [onNotification, preferences.categories.feedback, preferences.enabled, translations]);
 
-  const dismissNotification = (id: string) => {
-    setNotifications((current) => {
-      const next = current.filter((notification) => notification.id !== id);
-      persistPendingNotifications(next);
-      return next;
-    });
-  };
-
-  const dismissAll = () => {
-    setNotifications([]);
-    persistPendingNotifications([]);
-  };
-
-  return { notifications, error, dismissNotification, dismissAll };
+  return error;
 }

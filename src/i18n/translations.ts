@@ -1,4 +1,9 @@
-import type { Language, ModuleId } from '../types/nuhood';
+import type {
+  Language,
+  ModuleId,
+  NotificationCategory,
+  ScheduledNotificationCategory,
+} from '../types/nuhood';
 
 export interface TranslationBundle {
   brandName: string;
@@ -189,25 +194,56 @@ export interface TranslationBundle {
     aiLabel: string;
     systemLabel: string;
     autoReply: string;
-    enableNotifications: string;
-    enablingNotifications: string;
-    notificationsEnabled: string;
     notificationTitle: string;
     notificationAiReply: string;
     notificationCompleted: string;
     dismissNotification: string;
     dismissAllNotifications: string;
-    pushUnsupported: string;
-    pushPermissionDenied: string;
-    pushConfigMissing: string;
-    pushSupabaseMissing: string;
-    pushError: string;
     statuses: {
       Pending: string;
       'AI Building': string;
       Testing: string;
       Deployed: string;
     };
+  };
+  settings: {
+    title: string;
+    subtitle: string;
+    appPreferences: string;
+    language: string;
+    theme: string;
+    sound: string;
+    notifications: string;
+    internalNotifications: string;
+    deviceNotifications: string;
+    notificationSound: string;
+    categoryHeading: string;
+    scheduleHeading: string;
+    categoryLabels: Record<NotificationCategory, string>;
+    scheduleLabels: Record<ScheduledNotificationCategory, string>;
+    browserPermission: string;
+    enableSystemNotifications: string;
+    requestingPermission: string;
+    configuringExternal: string;
+    statusEnabled: string;
+    statusDenied: string;
+    statusUnsupported: string;
+    statusNotConfigured: string;
+    statusStorageUnavailable: string;
+    statusError: string;
+    internalNotice: string;
+    iosHomeScreenHint: string;
+    notificationCenter: string;
+    noNotifications: string;
+    dismissNotification: string;
+    dismissAll: string;
+    aiSection: string;
+    aiKeyLabel: string;
+    aiKeyPlaceholder: string;
+    saveAiKey: string;
+    aiKeySaved: string;
+    aiKeyHint: string;
+    localScheduleHint: string;
   };
 }
 
@@ -223,6 +259,7 @@ export const translations: Record<Language, TranslationBundle> = {
       projects: 'المشاريع',
       'ai-coach': 'المساعد الذكي',
       feedback: 'البلاغات والتطوير',
+      settings: 'الإعدادات',
     },
     header: {
       langSwitch: 'EN',
@@ -414,25 +451,79 @@ export const translations: Record<Language, TranslationBundle> = {
       aiLabel: 'الذكاء الاصطناعي',
       systemLabel: 'النظام',
       autoReply: 'تم استلام رسالتك وإضافتها إلى متابعة هذا البلاغ.',
-      enableNotifications: 'تفعيل الإشعارات',
-      enablingNotifications: 'جارٍ التفعيل...',
-      notificationsEnabled: 'الإشعارات مفعّلة',
       notificationTitle: 'تحديث في البلاغات',
       notificationAiReply: 'لديك رد جديد على أحد البلاغات.',
       notificationCompleted: 'تم تحديث حالة أحد البلاغات.',
       dismissNotification: 'إخفاء الإشعار',
       dismissAllNotifications: 'إخفاء الكل',
-      pushUnsupported: 'هذا المتصفح لا يدعم إشعارات Push.',
-      pushPermissionDenied: 'لم يتم السماح بإشعارات المتصفح.',
-      pushConfigMissing: 'يلزم إعداد مفتاح VAPID العام لتفعيل إشعارات Push.',
-      pushSupabaseMissing: 'اتصال Supabase غير مُعد لحفظ الاشتراك.',
-      pushError: 'تعذر تفعيل الإشعارات. تحقق من الإعدادات والاتصال.',
       statuses: {
         Pending: 'قيد المراجعة',
         'AI Building': 'قيد التطوير بالذكاء الاصطناعي',
         Testing: 'الاختبار',
         Deployed: 'تم النشر',
       },
+    },
+    settings: {
+      title: 'الإعدادات',
+      subtitle: 'تحكّم في تفضيلات التطبيق والتنبيهات اليومية.',
+      appPreferences: 'تفضيلات التطبيق',
+      language: 'لغة التطبيق',
+      theme: 'المظهر',
+      sound: 'أصوات الواجهة',
+      notifications: 'الإشعارات والتنبيهات',
+      internalNotifications: 'التنبيهات داخل التطبيق',
+      deviceNotifications: 'إشعارات المتصفح والجهاز',
+      notificationSound: 'صوت التنبيه',
+      categoryHeading: 'أنواع التنبيهات',
+      scheduleHeading: 'مواعيد التذكير اليومية',
+      categoryLabels: {
+        worship: 'العبادات وتذكير العصر',
+        academics: 'الدراسة',
+        fitness: 'النادي والصحة',
+        routine: 'الروتين والعادات',
+        projects: 'المشاريع',
+        motivation: 'رسائل تحفيزية',
+        feedback: 'البلاغات والردود',
+      },
+      scheduleLabels: {
+        worship: 'موعد تذكير العصر',
+        academics: 'تذكير الدراسة',
+        fitness: 'تذكير النادي',
+        routine: 'تذكير الروتين',
+        projects: 'تذكير المشاريع',
+        motivation: 'الرسالة التحفيزية',
+      },
+      browserPermission: 'إشعارات الجهاز والمتصفح',
+      enableSystemNotifications: 'طلب إذن الإشعارات',
+      requestingPermission: 'جارٍ طلب الإذن...',
+      configuringExternal: 'جارٍ إعداد الإشعارات الخارجية...',
+      statusEnabled: 'إذن إشعارات الجهاز ممنوح؛ ويمكنك تشغيل أو إيقاف تسليمها من المفتاح أدناه.',
+      statusDenied: 'إذن إشعارات الجهاز مرفوض؛ التنبيهات الداخلية ما زالت تعمل.',
+      statusUnsupported:
+        'الإشعارات الخارجية غير مدعومة في هذا الوضع؛ التنبيهات الداخلية ما زالت تعمل.',
+      statusNotConfigured:
+        'إشعارات الجهاز مسموحة، لكن Push الخارجي غير مُعد؛ التنبيهات الداخلية تعمل.',
+      statusStorageUnavailable:
+        'إشعارات الجهاز مسموحة، لكن تخزين اشتراك Push غير متاح؛ التنبيهات الداخلية تعمل.',
+      statusError:
+        'تعذر إعداد Push الخارجي؛ التنبيهات الداخلية ما زالت تعمل ويمكنك استخدام التطبيق.',
+      internalNotice:
+        'التنبيهات الداخلية والبانر يعملان أثناء فتح التطبيق. الإشعار المجدول عند إغلاقه يحتاج Push وخادماً مرسلاً.',
+      iosHomeScreenHint:
+        'على iPhone، افتح التطبيق من أيقونته على الشاشة الرئيسية للسماح بإشعارات الويب عند دعم إصدار iOS لذلك.',
+      notificationCenter: 'مركز الإشعارات',
+      noNotifications: 'لا توجد تنبيهات حالياً.',
+      dismissNotification: 'إخفاء التنبيه',
+      dismissAll: 'مسح الكل',
+      aiSection: 'مفتاح المساعد الذكي',
+      aiKeyLabel: 'Gemini API key',
+      aiKeyPlaceholder: 'أدخل مفتاح Gemini (اختياري)',
+      saveAiKey: 'حفظ المفتاح على هذا الجهاز',
+      aiKeySaved: 'تم حفظ المفتاح على هذا الجهاز.',
+      aiKeyHint:
+        'يُحفظ المفتاح محلياً في هذا المتصفح ولا يُزامن مع بيانات التطبيق. عند غيابه أو تعذّر الاتصال، تظهر رسالة بديلة متنوعة.',
+      localScheduleHint:
+        'تُرسل المواعيد حسب الساعة المحلية التي تختارها، ولا تمثل حساباً فلكياً دقيقاً لمواقيت الصلاة.',
     },
   },
   en: {
@@ -446,6 +537,7 @@ export const translations: Record<Language, TranslationBundle> = {
       projects: 'Projects',
       'ai-coach': 'AI Coach',
       feedback: 'Feedback & Dev',
+      settings: 'Settings',
     },
     header: {
       langSwitch: 'عربي',
@@ -637,25 +729,79 @@ export const translations: Record<Language, TranslationBundle> = {
       aiLabel: 'AI',
       systemLabel: 'System',
       autoReply: 'Your message has been received and added to this report.',
-      enableNotifications: 'Enable notifications',
-      enablingNotifications: 'Enabling...',
-      notificationsEnabled: 'Notifications enabled',
       notificationTitle: 'Feedback update',
       notificationAiReply: 'A new reply is available on one of your reports.',
       notificationCompleted: 'One of your reports has been completed.',
       dismissNotification: 'Dismiss notification',
       dismissAllNotifications: 'Dismiss all',
-      pushUnsupported: 'This browser does not support push notifications.',
-      pushPermissionDenied: 'Browser notification permission was not granted.',
-      pushConfigMissing: 'A VAPID public key is required to enable push notifications.',
-      pushSupabaseMissing: 'Supabase is not configured to save the subscription.',
-      pushError: 'Could not enable notifications. Check your configuration and connection.',
       statuses: {
         Pending: 'Pending',
         'AI Building': 'AI Building',
         Testing: 'Testing',
         Deployed: 'Deployed',
       },
+    },
+    settings: {
+      title: 'Settings',
+      subtitle: 'Control app preferences and daily reminders.',
+      appPreferences: 'App preferences',
+      language: 'App language',
+      theme: 'Appearance',
+      sound: 'Interface sounds',
+      notifications: 'Notifications and reminders',
+      internalNotifications: 'In-app notifications',
+      deviceNotifications: 'Browser and device notifications',
+      notificationSound: 'Notification sound',
+      categoryHeading: 'Notification categories',
+      scheduleHeading: 'Daily reminder times',
+      categoryLabels: {
+        worship: 'Worship and Asr reminder',
+        academics: 'Study',
+        fitness: 'Fitness',
+        routine: 'Routine and habits',
+        projects: 'Projects',
+        motivation: 'Motivational messages',
+        feedback: 'Feedback and replies',
+      },
+      scheduleLabels: {
+        worship: 'Asr reminder time',
+        academics: 'Study reminder',
+        fitness: 'Fitness reminder',
+        routine: 'Routine reminder',
+        projects: 'Project reminder',
+        motivation: 'Motivational message',
+      },
+      browserPermission: 'Device and browser notifications',
+      enableSystemNotifications: 'Request notification permission',
+      requestingPermission: 'Requesting permission...',
+      configuringExternal: 'Setting up external notifications...',
+      statusEnabled: 'Device notification permission is granted; control delivery with the switch below.',
+      statusDenied: 'Device notification permission is denied; in-app alerts still work.',
+      statusUnsupported:
+        'External notifications are not supported in this mode; in-app alerts still work.',
+      statusNotConfigured:
+        'Device notifications are allowed, but external Push is not configured; in-app alerts work.',
+      statusStorageUnavailable:
+        'Device notifications are allowed, but Push subscription storage is unavailable; in-app alerts work.',
+      statusError:
+        'Could not configure external Push; in-app alerts remain available.',
+      internalNotice:
+        'In-app alerts and banners work while the app is open. Scheduled notifications while it is closed require Push and a server sender.',
+      iosHomeScreenHint:
+        'On iPhone, open the app from its Home Screen icon to enable web notifications when supported by your iOS version.',
+      notificationCenter: 'Notification center',
+      noNotifications: 'No notifications yet.',
+      dismissNotification: 'Dismiss notification',
+      dismissAll: 'Clear all',
+      aiSection: 'AI Coach key',
+      aiKeyLabel: 'Gemini API key',
+      aiKeyPlaceholder: 'Enter Gemini key (optional)',
+      saveAiKey: 'Save key on this device',
+      aiKeySaved: 'Key saved on this device.',
+      aiKeyHint:
+        'The key is stored locally in this browser and is not synced with app data. If it is missing or the request fails, a varied fallback message is used.',
+      localScheduleHint:
+        'Reminders use your selected local clock time and are not an astronomical prayer-time calculation.',
     },
   },
 };

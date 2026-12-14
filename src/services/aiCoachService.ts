@@ -1,4 +1,9 @@
-import type { CoachMessage, Language, NuhoodStore } from '../types/nuhood';
+import type {
+  CoachMessage,
+  Language,
+  NuhoodStore,
+  ScheduledNotificationCategory,
+} from '../types/nuhood';
 import { computeDailyOverviewMetrics, getFitnessSplitDay, getTodayIsoDate } from '../utils/metrics';
 
 export interface CoachContextSnapshot {
@@ -44,9 +49,18 @@ export async function askAiCoach(
   store: NuhoodStore
 ): Promise<string> {
   const context = buildCoachContext(store);
+  let savedApiKey = '';
+  try {
+    savedApiKey =
+      typeof window !== 'undefined'
+        ? window.localStorage.getItem('nuhood_gemini_api_key') ?? ''
+        : '';
+  } catch {
+    savedApiKey = '';
+  }
   const apiKey =
-    (import.meta as any).env?.VITE_GEMINI_API_KEY ||
-    localStorage.getItem('nuhood_gemini_api_key') ||
+    savedApiKey ||
+    import.meta.env.VITE_GEMINI_API_KEY ||
     '';
 
   if (!apiKey) {
@@ -93,4 +107,57 @@ export async function askAiCoach(
   }
 
   return reply.trim();
+}
+
+export async function generateNotificationMessage(
+  category: ScheduledNotificationCategory,
+  store: NuhoodStore
+): Promise<string> {
+  const isArabic = store.preferences.language === 'ar';
+  const previousMessageKey = `nuhood_notification_last_ai_message_${category}`;
+  let previousMessage = '';
+  try {
+    previousMessage =
+      typeof window !== 'undefined'
+        ? window.localStorage.getItem(previousMessageKey) ?? ''
+        : '';
+  } catch {
+    previousMessage = '';
+  }
+  const categoryLabel: Record<ScheduledNotificationCategory, string> = isArabic
+    ? {
+        worship: 'العبادات وتذكير صلاة العصر',
+        academics: 'الدراسة والتركيز',
+        fitness: 'النادي والصحة',
+        routine: 'الروتين والعادات',
+        projects: 'المشاريع والإنجاز',
+        motivation: 'رسالة تحفيزية عامة',
+      }
+    : {
+        worship: 'worship and the Asr prayer reminder',
+        academics: 'study and focus',
+        fitness: 'fitness and health',
+        routine: 'daily routines and habits',
+        projects: 'projects and progress',
+        motivation: 'general motivation',
+      };
+  const prompt = isArabic
+    ? `اكتب إشعاراً قصيراً جداً ومشجعاً (جملة واحدة) عن ${categoryLabel[category]}. اجعله جديداً وغير مكرر، لطيفاً وغير ضاغط، ومن دون ادعاء معرفة وقت الصلاة الفعلي. لا تكرر أو تعِد صياغة هذه الرسالة السابقة: ${previousMessage || 'لا توجد رسالة سابقة'}.`
+    : `Write one very short, encouraging notification about ${categoryLabel[category]}. Make it fresh, non-repetitive, kind, and avoid claiming to know the actual prayer time. Do not repeat or rephrase this previous message: ${previousMessage || 'No previous message'}.`;
+
+  const message = (await askAiCoach(prompt, [], store)).trim();
+  if (
+    previousMessage &&
+    previousMessage.localeCompare(message, undefined, { sensitivity: 'accent' }) === 0
+  ) {
+    throw new Error('The model repeated the previous notification.');
+  }
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(previousMessageKey, message);
+    }
+  } catch {
+    // Notification delivery does not depend on caching the previous AI message.
+  }
+  return message;
 }

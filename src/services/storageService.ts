@@ -13,6 +13,28 @@ export function createInitialStore(): NuhoodStore {
       theme: 'dark',
       muted: false,
       fitnessCycleStartDate: getTodayIsoDate(),
+      notifications: {
+        enabled: true,
+        browserEnabled: false,
+        soundEnabled: false,
+        categories: {
+          worship: true,
+          academics: true,
+          fitness: true,
+          routine: true,
+          projects: true,
+          motivation: true,
+          feedback: true,
+        },
+        times: {
+          worship: '15:30',
+          academics: '18:00',
+          fitness: '17:00',
+          routine: '09:00',
+          projects: '19:00',
+          motivation: '10:00',
+        },
+      },
     },
     worshipLogs: {},
     customAthkar: [],
@@ -41,6 +63,18 @@ function mergeWithBase(parsed: Partial<NuhoodStore>): NuhoodStore {
     preferences: {
       ...base.preferences,
       ...(parsed.preferences ?? {}),
+      notifications: {
+        ...base.preferences.notifications,
+        ...(parsed.preferences?.notifications ?? {}),
+        categories: {
+          ...base.preferences.notifications.categories,
+          ...(parsed.preferences?.notifications?.categories ?? {}),
+        },
+        times: {
+          ...base.preferences.notifications.times,
+          ...(parsed.preferences?.notifications?.times ?? {}),
+        },
+      },
     },
     academics: {
       ...base.academics,

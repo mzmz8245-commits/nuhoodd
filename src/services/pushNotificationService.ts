@@ -2,6 +2,9 @@ import { supabase } from './supabaseClient';
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
 
+export type NotificationPermissionResult = NotificationPermission | 'unsupported';
+export type ExternalPushStatus = 'ready' | 'unsupported' | 'not-configured' | 'storage-unavailable';
+
 function decodeVapidKey(value: string): ArrayBuffer {
   const padding = '='.repeat((4 - (value.length % 4)) % 4);
   const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -13,24 +16,27 @@ function decodeVapidKey(value: string): ArrayBuffer {
   return bytes.buffer;
 }
 
-export async function enablePushNotifications(): Promise<void> {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-    throw new Error('PUSH_UNSUPPORTED');
-  }
-  if (!('Notification' in window)) {
-    throw new Error('NOTIFICATION_UNSUPPORTED');
-  }
-  if (!supabase) {
-    throw new Error('SUPABASE_UNCONFIGURED');
-  }
-  if (!VAPID_PUBLIC_KEY) {
-    throw new Error('VAPID_PUBLIC_KEY_MISSING');
+export function requestNotificationPermission(): Promise<NotificationPermissionResult> {
+  if (typeof window === 'undefined' || !('Notification' in window)) {
+    return Promise.resolve('unsupported');
   }
 
-  const permission = await Notification.requestPermission();
-  if (permission !== 'granted') throw new Error('NOTIFICATION_PERMISSION_DENIED');
+  return Notification.requestPermission();
+}
 
-  const registration = await navigator.serviceWorker.register('/sw.js');
+export async function registerNotificationServiceWorker(): Promise<void> {
+  if (!('serviceWorker' in navigator)) return;
+  await navigator.serviceWorker.register('/sw.js');
+}
+
+export async function configureExternalPushSubscription(): Promise<ExternalPushStatus> {
+  if (typeof window.PushManager === 'undefined') return 'unsupported';
+  if (!('serviceWorker' in navigator)) return 'unsupported';
+  if (!VAPID_PUBLIC_KEY) return 'not-configured';
+  if (!supabase) return 'storage-unavailable';
+
+  await navigator.serviceWorker.register('/sw.js');
+  const registration = await navigator.serviceWorker.ready;
   const subscription =
     (await registration.pushManager.getSubscription()) ??
     (await registration.pushManager.subscribe({
@@ -55,31 +61,12 @@ export async function enablePushNotifications(): Promise<void> {
       .update({ subscription: subscriptionJson })
       .eq('id', existing.id);
     if (error) throw new Error(`Failed to update push subscription: ${error.message}`);
-    return;
+    return 'ready';
   }
 
   const { error } = await supabase
     .from('push_subscriptions')
     .insert({ endpoint: subscription.endpoint, subscription: subscriptionJson });
   if (error) throw new Error(`Failed to save push subscription: ${error.message}`);
-}
-
-export async function showFeedbackNotification(
-  title: string,
-  body: string,
-  tag: string
-): Promise<void> {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return;
-
-  const registration = await navigator.serviceWorker.getRegistration('/');
-  if (registration) {
-    await registration.showNotification(title, {
-      body,
-      tag,
-      data: { url: '/' },
-    });
-    return;
-  }
-
-  new Notification(title, { body, tag });
+  return 'ready';
 }

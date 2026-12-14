@@ -9,7 +9,8 @@ export type ModuleId =
   | 'habits'
   | 'projects'
   | 'ai-coach'
-  | 'feedback';
+  | 'feedback'
+  | 'settings';
 
 export type PrayerName = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 
@@ -111,10 +112,28 @@ export interface FeedbackMessage {
 
 export interface FeedbackNotification {
   id: string;
-  feedbackId: string;
+  category: NotificationCategory;
   title: string;
   body: string;
   createdAt: string;
+}
+
+export type ScheduledNotificationCategory =
+  | 'worship'
+  | 'academics'
+  | 'fitness'
+  | 'routine'
+  | 'projects'
+  | 'motivation';
+
+export type NotificationCategory = ScheduledNotificationCategory | 'feedback';
+
+export interface NotificationPreferences {
+  enabled: boolean;
+  browserEnabled: boolean;
+  soundEnabled: boolean;
+  categories: Record<NotificationCategory, boolean>;
+  times: Record<ScheduledNotificationCategory, string>;
 }
 
 export interface CoachMessage {
@@ -129,6 +148,7 @@ export interface AppPreferences {
   theme: ThemeMode;
   muted: boolean;
   fitnessCycleStartDate: string; // YYYY-MM-DD
+  notifications: NotificationPreferences;
 }
 
 export interface NuhoodStore {

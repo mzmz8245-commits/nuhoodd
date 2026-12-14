@@ -32,5 +32,11 @@ key for your Web Push application before building the app. The app registers
 push messages while the app is closed still requires a trusted server-side Web
 Push sender using the matching VAPID private key; the browser app does not hold
 or use that private key. While the app is open, it checks for report updates
-periodically and can show in-app and browser notifications when permission is
-granted.
+through Supabase Realtime with polling as a fallback, and can show in-app and
+browser notifications when permission is granted. Settings controls each
+reminder category, local reminder times, and optional notification sound.
+Scheduled reminders run while the app is open; they are not a prayer-time
+calculation. Reminder copy uses the Gemini key configured for the AI Coach and
+falls back to varied local messages if the key or network is unavailable. On
+iOS, web push generally requires opening the installed Home Screen web app on a
+supported iOS version.

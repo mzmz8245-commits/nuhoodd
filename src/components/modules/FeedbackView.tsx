@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
-  Bell,
   CheckCircle2,
   Clock,
   Hammer,
@@ -20,7 +19,6 @@ import type {
 import type { TranslationBundle } from '../../i18n/translations';
 import { feedbackService, getNextFeedbackStatus } from '../../services/feedbackService';
 import { feedbackMessageService } from '../../services/feedbackMessageService';
-import { enablePushNotifications } from '../../services/pushNotificationService';
 import { supabase } from '../../services/supabaseClient';
 import { soundEngine } from '../../utils/soundEngine';
 
@@ -65,8 +63,6 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t, language }) => {
   const [submitting, setSubmitting] = useState(false);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [sendingMessageId, setSendingMessageId] = useState<string | null>(null);
-  const [enablingNotifications, setEnablingNotifications] = useState(false);
-  const [pushEnabled, setPushEnabled] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -196,30 +192,6 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t, language }) => {
     }
   };
 
-  const handleEnableNotifications = async () => {
-    setEnablingNotifications(true);
-    setErrorMessage(null);
-    try {
-      await enablePushNotifications();
-      setPushEnabled(true);
-    } catch (error) {
-      const code = error instanceof Error ? error.message : '';
-      const translatedError =
-        code === 'PUSH_UNSUPPORTED' || code === 'NOTIFICATION_UNSUPPORTED'
-          ? t.feedback.pushUnsupported
-          : code === 'NOTIFICATION_PERMISSION_DENIED'
-            ? t.feedback.pushPermissionDenied
-            : code === 'VAPID_PUBLIC_KEY_MISSING'
-              ? t.feedback.pushConfigMissing
-              : code === 'SUPABASE_UNCONFIGURED'
-                ? t.feedback.pushSupabaseMissing
-                : t.feedback.pushError;
-      setErrorMessage(translatedError);
-    } finally {
-      setEnablingNotifications(false);
-    }
-  };
-
   const stageIcon = (stage: FeedbackStatus) => {
     if (stage === 'Pending') return Clock;
     if (stage === 'AI Building') return Hammer;
@@ -330,24 +302,9 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t, language }) => {
             <h2 className="font-editorial text-xl font-semibold text-[var(--text-primary)]">
               {t.feedback.timelineTitle}
             </h2>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => void handleEnableNotifications()}
-                disabled={enablingNotifications || pushEnabled}
-                className="secondary-action inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium disabled:opacity-70"
-              >
-                <Bell className="h-3.5 w-3.5" />
-                {pushEnabled
-                  ? t.feedback.notificationsEnabled
-                  : enablingNotifications
-                    ? t.feedback.enablingNotifications
-                    : t.feedback.enableNotifications}
-              </button>
-              <span className="text-xs tabular-nums text-[var(--text-secondary)]">
-                {items.length}
-              </span>
-            </div>
+            <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+              {items.length}
+            </span>
           </div>
 
           {items.length === 0 ? (

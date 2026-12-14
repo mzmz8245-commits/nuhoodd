@@ -1,9 +1,11 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import type {
   CoachMessage,
   DailyWellnessLog,
+  FeedbackNotification,
   ModuleId,
+  NotificationPreferences,
   NuhoodStore,
   PrayerName,
   ProjectColumn,
@@ -25,22 +27,91 @@ import { HabitsView } from './components/modules/HabitsView';
 import { ProjectsView } from './components/modules/ProjectsView';
 import { AiCoachView } from './components/modules/AiCoachView';
 import { FeedbackView } from './components/modules/FeedbackView';
+import { SettingsView } from './components/modules/SettingsView';
 import { useFeedbackNotifications } from './hooks/useFeedbackNotifications';
+import { useScheduledNotifications } from './hooks/useScheduledNotifications';
+import {
+  readNotificationCenter,
+  saveNotificationCenter,
+  showSystemNotification,
+} from './services/notificationService';
+
+const NOTIFICATION_TARGETS: Record<FeedbackNotification['category'], ModuleId> = {
+  worship: 'worship',
+  academics: 'academics',
+  fitness: 'fitness',
+  routine: 'habits',
+  projects: 'projects',
+  motivation: 'overview',
+  feedback: 'feedback',
+};
 
 export function App() {
   const [store, setStore] = useState<NuhoodStore>(() => storageService.load());
   const [activeModule, setActiveModule] = useState<ModuleId>('overview');
   const [aiCoachModalOpen, setAiCoachModalOpen] = useState(false);
+  const [notificationCenter, setNotificationCenter] = useState(readNotificationCenter);
+  const [notificationDeliveryError, setNotificationDeliveryError] = useState<string | null>(null);
   const planetIframeRef = useRef<HTMLIFrameElement>(null);
+  const deliveredNotificationIds = useRef(
+    new Set(notificationCenter.map((notification) => notification.id))
+  );
 
   const { language, theme, muted } = store.preferences;
   const t = translations[language];
-  const {
-    notifications,
-    error: notificationError,
-    dismissNotification,
-    dismissAll,
-  } = useFeedbackNotifications(t.feedback);
+  const notificationPreferences = store.preferences.notifications;
+  const addNotification = useCallback(
+    (notification: FeedbackNotification) => {
+      if (deliveredNotificationIds.current.has(notification.id)) return;
+      deliveredNotificationIds.current.add(notification.id);
+      setNotificationCenter((current) => {
+        const next = [...current, notification].slice(-50);
+        saveNotificationCenter(next);
+        return next;
+      });
+
+      if (!notificationPreferences.enabled) return;
+      if (notificationPreferences.soundEnabled && !muted) soundEngine.playComplete();
+      if (notificationPreferences.browserEnabled) {
+        void showSystemNotification(t.settings.notifications, notification.body, notification.id)
+          .then(() => setNotificationDeliveryError(null))
+          .catch((error: unknown) => {
+            setNotificationDeliveryError(
+              error instanceof Error ? error.message : t.settings.statusError
+            );
+          });
+      }
+    },
+    [muted, notificationPreferences, t.settings]
+  );
+  const feedbackNotificationError = useFeedbackNotifications(
+    t.feedback,
+    notificationPreferences,
+    addNotification
+  );
+  const scheduledNotificationError = useScheduledNotifications(
+    store,
+    notificationPreferences,
+    t.settings.scheduleLabels,
+    addNotification
+  );
+  const notificationError =
+    feedbackNotificationError || scheduledNotificationError || notificationDeliveryError;
+
+  const dismissNotification = (id: string) => {
+    deliveredNotificationIds.current.delete(id);
+    setNotificationCenter((current) => {
+      const next = current.filter((notification) => notification.id !== id);
+      saveNotificationCenter(next);
+      return next;
+    });
+  };
+
+  const dismissAllNotifications = () => {
+    deliveredNotificationIds.current.clear();
+    setNotificationCenter([]);
+    saveNotificationCenter([]);
+  };
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -159,6 +230,16 @@ export function App() {
       preferences: {
         ...prev.preferences,
         muted: nextMuted,
+      },
+    }));
+  };
+
+  const handleNotificationPreferencesChange = (notifications: NotificationPreferences) => {
+    setStore((prev) => ({
+      ...prev,
+      preferences: {
+        ...prev.preferences,
+        notifications,
       },
     }));
   };
@@ -505,27 +586,27 @@ export function App() {
           onSelect={setActiveModule}
           labels={t.nav}
           language={language}
-          badgeCount={notifications.length}
+          badgeCount={notificationCenter.length}
         />
 
-        {notifications.length > 0 && (
+        {notificationCenter.length > 0 && (
           <aside
-            aria-label={t.feedback.notificationTitle}
+            aria-label={t.settings.notificationCenter}
             className="fixed end-4 top-24 z-[80] w-[min(24rem,calc(100vw-2rem))] space-y-2"
           >
             <div className="flex items-center justify-between rounded-xl px-3 py-2 luxury-card">
               <span className="text-xs font-semibold text-[var(--text-primary)]">
-                {t.feedback.notificationTitle}
+                {t.settings.notificationCenter}
               </span>
               <button
                 type="button"
-                onClick={dismissAll}
+                onClick={dismissAllNotifications}
                 className="text-[11px] text-[var(--accent-mint)] hover:underline"
               >
-                {t.feedback.dismissAllNotifications}
+                {t.settings.dismissAll}
               </button>
             </div>
-            {notifications.slice(-3).map((notification) => (
+            {notificationCenter.slice(-3).map((notification) => (
               <div
                 key={notification.id}
                 className="flex items-start gap-2 rounded-xl p-3 luxury-card"
@@ -533,7 +614,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    setActiveModule('feedback');
+                    setActiveModule(NOTIFICATION_TARGETS[notification.category]);
                     dismissNotification(notification.id);
                   }}
                   className="min-w-0 flex-1 text-start"
@@ -548,7 +629,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => dismissNotification(notification.id)}
-                  aria-label={t.feedback.dismissNotification}
+                  aria-label={t.settings.dismissNotification}
                   className="shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -560,6 +641,14 @@ export function App() {
 
         <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-8 pt-5 pb-12">
           {notificationError && activeModule === 'feedback' && (
+            <div
+              role="alert"
+              className="mb-4 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+            >
+              {notificationError}
+            </div>
+          )}
+          {notificationError && activeModule === 'settings' && (
             <div
               role="alert"
               className="mb-4 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
@@ -649,6 +738,22 @@ export function App() {
           )}
 
           {activeModule === 'feedback' && <FeedbackView t={t} language={language} />}
+          {activeModule === 'settings' && (
+            <SettingsView
+              t={t}
+              language={language}
+              theme={theme}
+              muted={muted}
+              notifications={notificationPreferences}
+              notificationCenter={notificationCenter}
+              onToggleLanguage={toggleLanguage}
+              onToggleTheme={toggleTheme}
+              onToggleMute={toggleMute}
+              onNotificationsChange={handleNotificationPreferencesChange}
+              onDismissNotification={dismissNotification}
+              onDismissAllNotifications={dismissAllNotifications}
+            />
+          )}
         </main>
       </div>
 
