@@ -60,6 +60,10 @@ html.dark {
   font-family: "Playfair Display", "Amiri", Georgia, serif;
 }
 
+.safe-area-header {
+  padding-top: calc(env(safe-area-inset-top, 44px) + 10px);
+}
+
 html[dir="rtl"] .font-editorial {
   font-family: "Amiri", "Playfair Display", Georgia, serif;
 }

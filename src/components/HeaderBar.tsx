@@ -30,7 +30,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   }).format(new Date());
 
   return (
-    <header className="glass-surface w-full border-b border-[var(--border-hairline)] backdrop-blur-md">
+    <header className="safe-area-header glass-surface w-full border-b border-[var(--border-hairline)] backdrop-blur-md">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-3">
         {/* Zone 1: Wordmark */}
         <div className="flex items-center gap-3 min-w-0">

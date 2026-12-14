@@ -1,0 +1,30 @@
+name: Autonomous Nuhood Self-Development
+on:
+  repository_dispatch:
+    types: [nuhood-feedback]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  auto-develop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Run AI Auto-Fix & Build Check
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node .github/scripts/ai-autofix.mjs
+      - name: Commit & Push to Main
+        run: |
+          git config user.name "Nuhood Auto-Dev Bot"
+          git config user.email "bot@nuhood.app"
+          git add -A
+          git diff --cached --quiet || (git commit -m "chore(auto-dev): resolve feedback automatically" && git push origin main)
