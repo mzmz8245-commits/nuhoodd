@@ -1,5 +1,7 @@
 name: Autonomous Nuhood Safe Staging & Deploy
 on:
+  schedule:
+    - cron: '*/15 * * * *'
   push:
     branches: [ main ]
   repository_dispatch:
