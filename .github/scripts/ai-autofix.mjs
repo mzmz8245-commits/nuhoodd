@@ -15,7 +15,7 @@ const headers = {
 };
 
 // 1. Fetch latest pending report
-const res = await fetch(`${SUPABASE_URL}/rest/v1/bug_reports?status=neq.تم التنفيذ&order=created_at.desc&limit=1`, { headers });
+const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback?status=neq.تم التنفيذ&order=created_at.desc&limit=1`, { headers });
 const reports = await res.json();
 if (!Array.isArray(reports) || reports.length === 0) {
   console.log('No pending reports found.');
@@ -76,7 +76,7 @@ try {
 }
 
 // 5. Mark report completed in Supabase
-await fetch(`${SUPABASE_URL}/rest/v1/bug_reports?id=eq.${report.id}`, {
+await fetch(`${SUPABASE_URL}/rest/v1/feedback?id=eq.${report.id}`, {
   method: 'PATCH',
   headers,
   body: JSON.stringify({ status: 'تم التنفيذ' })
