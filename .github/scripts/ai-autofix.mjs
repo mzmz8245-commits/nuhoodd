@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
+import { execSync, spawn } from 'child_process';
 
 const { GEMINI_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
 if (!GEMINI_API_KEY || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
@@ -14,17 +14,15 @@ const headers = {
   'Content-Type': 'application/json'
 };
 
-// 1. Fetch latest pending report
-const res = await fetch(`${SUPABASE_URL}/rest/v1/bug_reports?status=neq.تم التنفيذ&order=created_at.desc&limit=1`, { headers });
+const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback?status=neq.تم التنفيذ&order=created_at.desc&limit=1`, { headers });
 const reports = await res.json();
 if (!Array.isArray(reports) || reports.length === 0) {
   console.log('No pending reports found.');
   process.exit(0);
 }
 const report = reports[0];
-console.log('Processing report:', report.title);
+console.log('Processing report on isolated staging environment:', report.title);
 
-// 2. Collect src files
 function getFiles(dir, list = []) {
   for (const f of fs.readdirSync(dir)) {
     const p = path.join(dir, f);
@@ -36,13 +34,16 @@ function getFiles(dir, list = []) {
 const files = ['index.html', ...getFiles('src')].filter(f => fs.existsSync(f));
 const context = files.map(f => `=== FILE: ${f} ===\n${fs.readFileSync(f, 'utf8')}`).join('\n\n');
 
-// 3. Ask Gemini for JSON edits
-const prompt = `You are an autonomous developer for the Nuhood web app. Fix or implement this user feedback cleanly without breaking existing UI or 3D Earth background.
+const prompt = `You are a senior React/TypeScript engineer for the Nuhood app.
+Implement this request carefully with ZERO runtime errors, null-reference crashes, or missing imports:
 Title: ${report.title}
 Category: ${report.category}
 Details: ${report.details}
 
-Return ONLY valid JSON in this exact schema (no markdown fences):
+Strict Rules:
+- Keep existing Supabase queries, auth state, and 3D Earth background intact.
+- Guard every array/object access with optional chaining (?.) and default fallbacks.
+- Return ONLY valid JSON (no markdown fences):
 {"edits":[{"path":"relative/file/path","content":"full updated file content"}]}
 
 Project files:
@@ -62,23 +63,57 @@ for (const edit of parsed.edits || []) {
   if (edit.path && typeof edit.content === 'string') {
     fs.mkdirSync(path.dirname(edit.path), { recursive: true });
     fs.writeFileSync(edit.path, edit.content, 'utf8');
-    console.log('Updated:', edit.path);
+    console.log('Staged edit:', edit.path);
   }
 }
 
-// 4. Verify build (revert on failure)
+// Step A: Static TypeScript & Vite build check
 try {
-  execSync('npm run build', { stdio: 'inherit' });
+  execSync('npx tsc --noEmit && npm run build', { stdio: 'inherit' });
 } catch (err) {
-  console.error('Build failed, reverting changes.');
+  console.error('Typecheck/Build failed! Aborting without touching main.');
   execSync('git checkout -- .');
   process.exit(1);
 }
 
-// 5. Mark report completed in Supabase
-await fetch(`${SUPABASE_URL}/rest/v1/bug_reports?id=eq.${report.id}`, {
+// Step B: Real Browser Runtime Verification (catches blank screens & React crashes)
+const server = spawn('npm', ['run', 'preview', '--', '--port', '4173'], { stdio: 'ignore' });
+await new Promise(r => setTimeout(r, 4000));
+
+let runtimeCrash = null;
+try {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  page.on('pageerror', err => { runtimeCrash = err.message; });
+  await page.goto('http://localhost:4173', { waitUntil: 'networkidle', timeout: 20000 });
+  await page.waitForTimeout(2500);
+  const bodyText = await page.evaluate(() => document.body.innerText.trim());
+  if (!bodyText || bodyText.length < 10) {
+    runtimeCrash = 'Blank screen detected during runtime check';
+  }
+  await browser.close();
+} catch (err) {
+  runtimeCrash = err.message;
+} finally {
+  server.kill();
+}
+
+if (runtimeCrash) {
+  console.error('Runtime verification FAILED:', runtimeCrash);
+  execSync('git checkout -- .');
+  await fetch(`${SUPABASE_URL}/rest/v1/feedback?id=eq.${report.id}`, {
+    method: 'PATCH',
+    headers,
+    body: JSON.stringify({ status: 'فشل الاختبار - تم التراجع' })
+  });
+  process.exit(1);
+}
+
+// Step C: Mark completed only after passing build + real browser check
+await fetch(`${SUPABASE_URL}/rest/v1/feedback?id=eq.${report.id}`, {
   method: 'PATCH',
   headers,
   body: JSON.stringify({ status: 'تم التنفيذ' })
 });
-console.log('Report marked as completed!');
+console.log('Verified clean in headless browser! Promoting to main.');

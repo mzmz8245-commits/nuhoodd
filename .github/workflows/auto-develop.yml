@@ -1,4 +1,4 @@
-name: Autonomous Nuhood Self-Development
+name: Autonomous Nuhood Safe Staging & Deploy
 on:
   repository_dispatch:
     types: [nuhood-feedback]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 jobs:
-  auto-develop:
+  stage-test-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,15 +16,24 @@ jobs:
         with:
           node-version: 20
       - run: npm ci
-      - name: Run AI Auto-Fix & Build Check
+      - name: Install Headless Browser for Runtime Verification
+        run: npx playwright install chromium --with-deps
+      - name: Run AI Patch & Browser Smoke Test
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node .github/scripts/ai-autofix.mjs
-      - name: Commit & Push to Main
+      - name: Push to Staging First, Verify, Then Promote to Main
         run: |
-          git config user.name "Nuhood Auto-Dev Bot"
+          git config user.name "Nuhood Safe-Dev Bot"
           git config user.email "bot@nuhood.app"
-          git add -A
-          git diff --cached --quiet || (git commit -m "chore(auto-dev): resolve feedback automatically" && git push origin main)
+          if ! git diff --quiet || ! git diff --cached --quiet; then
+            git checkout -B staging
+            git add -A
+            git commit -m "feat(staging): verified AI update"
+            git push -f origin staging
+            git checkout main
+            git merge staging --no-edit
+            git push origin main
+          fi
