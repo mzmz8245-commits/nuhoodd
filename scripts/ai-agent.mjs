@@ -42,7 +42,7 @@ function collectFiles(dir, base = '') {
 }
 
 async function askGemini(prompt) {
-  const models = ['gemini-2.5-pro', 'gemini-2.5-flash'];
+  const models = ['gemini-2.5-pro', 'gemini-3.5-flash-lite'];
   for (const model of models) {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`,
