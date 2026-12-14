@@ -152,7 +152,7 @@ await new Promise(r => setTimeout(r, 4000));
 
 let runtimeCrash = null;
 try {
-  const { (await loadPlaywrightSafe())?.chromium } = await import('playwright');
+  const pw = await loadPlaywrightSafe(); const chromium = pw?.chromium;
   const browser = await (await loadPlaywrightSafe())?.chromium.launch();
   const page = await browser.newPage();
   page.on('pageerror', err => { runtimeCrash = err.message; });
