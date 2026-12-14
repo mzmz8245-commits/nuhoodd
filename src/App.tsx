@@ -98,11 +98,17 @@ export function App() {
     notificationPreferences,
     addNotification
   );
-  const scheduledNotificationError = useScheduledNotifications(
+  const {
+    error: scheduledNotificationError,
+    nativePendingReminders,
+    syncingNativeReminders,
+  } = useScheduledNotifications(
     store,
     notificationPreferences,
     t.settings.scheduleLabels,
-    addNotification
+    addNotification,
+    t.settings.scheduleConfirmationError,
+    t.settings.scheduleUnsupported
   );
   const notificationError =
     feedbackNotificationError || scheduledNotificationError || notificationDeliveryError;
@@ -755,6 +761,8 @@ export function App() {
               muted={muted}
               notifications={notificationPreferences}
               notificationCenter={notificationCenter}
+              nativePendingReminders={nativePendingReminders}
+              syncingNativeReminders={syncingNativeReminders}
               onToggleLanguage={toggleLanguage}
               onToggleTheme={toggleTheme}
               onToggleMute={toggleMute}

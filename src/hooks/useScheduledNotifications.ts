@@ -6,7 +6,11 @@ import type {
   ScheduledNotificationCategory,
 } from '../types/nuhood';
 import { getScheduledNotificationText } from '../services/notificationService';
-import { synchronizeNativeScheduledReminders } from '../services/nativeNotificationService';
+import {
+  synchronizeNativeScheduledReminders,
+  type NativeScheduledReminder,
+} from '../services/nativeNotificationService';
+import { isNativeCapacitorApp } from '../services/pushNotificationService';
 
 const CATEGORY_ORDER: ScheduledNotificationCategory[] = [
   'worship',
@@ -40,9 +44,14 @@ export function useScheduledNotifications(
   store: NuhoodStore,
   preferences: NotificationPreferences,
   categoryLabels: Record<ScheduledNotificationCategory, string>,
-  onNotification: (notification: FeedbackNotification) => void
+  onNotification: (notification: FeedbackNotification) => void,
+  scheduleConfirmationError: (confirmed: number, requested: number, actual: number) => string,
+  scheduleUnsupportedMessage: string
 ) {
   const [error, setError] = useState<string | null>(null);
+  const [nativeScheduleError, setNativeScheduleError] = useState<string | null>(null);
+  const [nativePendingReminders, setNativePendingReminders] = useState<NativeScheduledReminder[]>([]);
+  const [syncingNativeReminders, setSyncingNativeReminders] = useState(false);
   const storeRef = useRef(store);
   const preferencesRef = useRef(preferences);
   const labelsRef = useRef(categoryLabels);
@@ -63,17 +72,34 @@ export function useScheduledNotifications(
 
   useEffect(() => {
     let active = true;
+    setSyncingNativeReminders(true);
     void synchronizeNativeScheduledReminders(
       preferencesRef.current,
       labelsRef.current,
       storeRef.current
     ).then(
-      () => {
-        if (active) setError(null);
+      (result) => {
+        if (!active) return;
+        setNativePendingReminders(result.reminders);
+        setSyncingNativeReminders(false);
+        if (isNativeCapacitorApp() && !result.supported) {
+          setNativeScheduleError(scheduleUnsupportedMessage);
+        } else if (result.supported && !result.complete) {
+          setNativeScheduleError(
+            scheduleConfirmationError(
+              result.confirmedCount,
+              result.requestedCount,
+              result.reminders.length
+            )
+          );
+        } else {
+          setNativeScheduleError(null);
+        }
       },
       (scheduleError: unknown) => {
         if (active) {
-          setError(
+          setSyncingNativeReminders(false);
+          setNativeScheduleError(
             scheduleError instanceof Error
               ? scheduleError.message
               : 'Unable to schedule native notifications.'
@@ -84,7 +110,7 @@ export function useScheduledNotifications(
     return () => {
       active = false;
     };
-  }, [nativeScheduleSignature]);
+  }, [nativeScheduleSignature, scheduleConfirmationError, scheduleUnsupportedMessage]);
 
   useEffect(() => {
     let active = true;
@@ -203,5 +229,9 @@ export function useScheduledNotifications(
     };
   }, []);
 
-  return error;
+  return {
+    error: error ?? nativeScheduleError,
+    nativePendingReminders,
+    syncingNativeReminders,
+  };
 }

@@ -244,6 +244,12 @@ export interface TranslationBundle {
     aiKeySaved: string;
     aiKeyHint: string;
     localScheduleHint: string;
+    scheduleSyncing: string;
+    schedulePendingCount: (count: number) => string;
+    scheduleTimeUnavailable: string;
+    scheduleRepeatsDaily: string;
+    scheduleConfirmationError: (confirmed: number, requested: number, actual: number) => string;
+    scheduleUnsupported: string;
   };
 }
 
@@ -508,7 +514,7 @@ export const translations: Record<Language, TranslationBundle> = {
       statusError:
         'تعذر إعداد Push الخارجي؛ التنبيهات الداخلية ما زالت تعمل ويمكنك استخدام التطبيق.',
       internalNotice:
-        'التنبيهات الداخلية والبانر يعملان أثناء فتح التطبيق. الإشعار المجدول عند إغلاقه يحتاج Push وخادماً مرسلاً.',
+        'تعمل التنبيهات داخل التطبيق أثناء فتحه. ويمكن لتذكيرات iOS الأصلية الظهور بعد إغلاق التطبيق عند منح الإذن، أما تنبيهات الويب بعد الإغلاق فتحتاج إلى Push وخادم إرسال.',
       iosHomeScreenHint:
         'على iPhone، افتح التطبيق من أيقونته على الشاشة الرئيسية للسماح بإشعارات الويب عند دعم إصدار iOS لذلك.',
       notificationCenter: 'مركز الإشعارات',
@@ -524,6 +530,13 @@ export const translations: Record<Language, TranslationBundle> = {
         'يُحفظ المفتاح محلياً في هذا المتصفح ولا يُزامن مع بيانات التطبيق. عند غيابه أو تعذّر الاتصال، تظهر رسالة بديلة متنوعة.',
       localScheduleHint:
         'تُرسل المواعيد حسب الساعة المحلية التي تختارها، ولا تمثل حساباً فلكياً دقيقاً لمواقيت الصلاة.',
+      scheduleSyncing: 'جارٍ التحقق من الإشعارات المسجّلة في النظام...',
+      schedulePendingCount: (count) => `الإشعارات المجدولة فعلياً في النظام: ${count}`,
+      scheduleTimeUnavailable: 'الوقت غير متاح',
+      scheduleRepeatsDaily: 'يتكرر يومياً',
+      scheduleConfirmationError: (confirmed, requested, actual) =>
+        `سجّل النظام ${actual} إشعاراً مجدولاً، وتم تأكيد ${confirmed} من أصل ${requested} تذكيرات مطلوبة.`,
+      scheduleUnsupported: 'إضافة الإشعارات المحلية غير متاحة في نسخة التطبيق هذه.',
     },
   },
   en: {
@@ -786,7 +799,7 @@ export const translations: Record<Language, TranslationBundle> = {
       statusError:
         'Could not configure external Push; in-app alerts remain available.',
       internalNotice:
-        'In-app alerts and banners work while the app is open. Scheduled notifications while it is closed require Push and a server sender.',
+        'In-app alerts work while the app is open. Native iOS reminders can appear while the app is closed after permission is granted; closed-web-app alerts require Push and a server sender.',
       iosHomeScreenHint:
         'On iPhone, open the app from its Home Screen icon to enable web notifications when supported by your iOS version.',
       notificationCenter: 'Notification center',
@@ -802,6 +815,13 @@ export const translations: Record<Language, TranslationBundle> = {
         'The key is stored locally in this browser and is not synced with app data. If it is missing or the request fails, a varied fallback message is used.',
       localScheduleHint:
         'Reminders use your selected local clock time and are not an astronomical prayer-time calculation.',
+      scheduleSyncing: 'Checking reminders registered with the system...',
+      schedulePendingCount: (count) => `Reminders currently scheduled by the system: ${count}`,
+      scheduleTimeUnavailable: 'Time unavailable',
+      scheduleRepeatsDaily: 'Repeats daily',
+      scheduleConfirmationError: (confirmed, requested, actual) =>
+        `The system currently lists ${actual} scheduled notification(s) and confirmed ${confirmed} of ${requested} requested reminders.`,
+      scheduleUnsupported: 'Native local notifications are unavailable in this app build.',
     },
   },
 };

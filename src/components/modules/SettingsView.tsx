@@ -8,6 +8,7 @@ import type {
   ThemeMode,
 } from '../../types/nuhood';
 import type { TranslationBundle } from '../../i18n/translations';
+import type { NativeScheduledReminder } from '../../services/nativeNotificationService';
 import {
   configureExternalPushSubscription,
   getNotificationPermissionStatus,
@@ -35,6 +36,8 @@ interface SettingsViewProps {
   muted: boolean;
   notifications: NotificationPreferences;
   notificationCenter: FeedbackNotification[];
+  nativePendingReminders: NativeScheduledReminder[];
+  syncingNativeReminders: boolean;
   onToggleLanguage: () => void;
   onToggleTheme: () => void;
   onToggleMute: () => void;
@@ -101,6 +104,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   muted,
   notifications,
   notificationCenter,
+  nativePendingReminders,
+  syncingNativeReminders,
   onToggleLanguage,
   onToggleTheme,
   onToggleMute,
@@ -483,6 +488,35 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             )}
           </div>
           <p className="text-xs text-[var(--text-secondary)]">{settings.localScheduleHint}</p>
+          {isNativeCapacitorApp() && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-xl border border-[var(--border-hairline)] px-4 py-3"
+            >
+              <p className="text-sm font-medium text-[var(--text-primary)]">
+                {syncingNativeReminders
+                  ? settings.scheduleSyncing
+                  : settings.schedulePendingCount(nativePendingReminders.length)}
+              </p>
+              {nativePendingReminders.length > 0 && (
+                <ul className="mt-2 space-y-1">
+                  {nativePendingReminders.map((reminder) => (
+                    <li
+                      key={reminder.id}
+                      className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]"
+                    >
+                      <span>{reminder.title}</span>
+                      <span dir="ltr">
+                        {reminder.time ?? settings.scheduleTimeUnavailable}
+                        {reminder.repeatsDaily ? ` · ${settings.scheduleRepeatsDaily}` : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

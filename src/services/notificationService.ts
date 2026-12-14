@@ -10,6 +10,18 @@ import { generateNotificationMessage } from './aiCoachService';
 
 const NOTIFICATION_CENTER_KEY = 'nuhood_feedback_pending_notifications_v1';
 const FALLBACK_INDEX_PREFIX = 'nuhood_notification_fallback_index_';
+const FIRST_NATIVE_NOTIFICATION_ID = 90_000_000;
+const LAST_NATIVE_NOTIFICATION_ID = 90_999_999;
+let nextNativeNotificationId = FIRST_NATIVE_NOTIFICATION_ID;
+
+function getNextNativeNotificationId(): number {
+  const id = nextNativeNotificationId;
+  nextNativeNotificationId += 1;
+  if (nextNativeNotificationId > LAST_NATIVE_NOTIFICATION_ID) {
+    nextNativeNotificationId = FIRST_NATIVE_NOTIFICATION_ID;
+  }
+  return id;
+}
 
 const FALLBACK_MESSAGES: Record<
   ScheduledNotificationCategory,
@@ -171,7 +183,7 @@ export async function showSystemNotification(
     await LocalNotifications.schedule({
       notifications: [
         {
-          id: 2_000_000_000 + Math.floor(Date.now() % 147_483_647),
+          id: getNextNativeNotificationId(),
           title,
           body,
           schedule: { at: new Date(Date.now() + 1_000) },
