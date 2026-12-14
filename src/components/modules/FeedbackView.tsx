@@ -17,21 +17,38 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
   const [details, setDetails] = useState('');
   const [category, setCategory] = useState<FeedbackCategory>('feature');
   const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    void feedbackService.list().then(setItems);
+    let active = true;
+    void feedbackService
+      .list()
+      .then((loadedItems) => {
+        if (active) setItems(loadedItems);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setErrorMessage(error instanceof Error ? error.message : 'Failed to load reports.');
+        }
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || submitting) return;
     setSubmitting(true);
+    setErrorMessage(null);
     soundEngine.playComplete();
     try {
       const created = await feedbackService.submit({ title, details, category });
       setItems((prev) => [created, ...prev]);
       setTitle('');
       setDetails('');
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to submit report.');
     } finally {
       setSubmitting(false);
     }
@@ -41,16 +58,26 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
     const next = getNextFeedbackStatus(item.status);
     if (next === item.status) return;
     soundEngine.playClick();
-    const updated = await feedbackService.advanceStatus(item.id, next);
-    if (updated) {
-      setItems((prev) => prev.map((entry) => (entry.id === item.id ? updated : entry)));
+    setErrorMessage(null);
+    try {
+      const updated = await feedbackService.advanceStatus(item.id, next);
+      if (updated) {
+        setItems((prev) => prev.map((entry) => (entry.id === item.id ? updated : entry)));
+      }
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to update report.');
     }
   };
 
   const handleRemove = async (id: string) => {
     soundEngine.playClick();
-    await feedbackService.remove(id);
-    setItems((prev) => prev.filter((item) => item.id !== id));
+    setErrorMessage(null);
+    try {
+      await feedbackService.remove(id);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to delete report.');
+    }
   };
 
   const stageIcon = (stage: FeedbackStatus) => {
@@ -61,7 +88,10 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
   };
 
   return (
-    <section aria-labelledby="feedback-heading" className="space-y-6">
+    <section
+      aria-labelledby="feedback-heading"
+      className="feedback-status-layout space-y-6"
+    >
       <header>
         <h1
           id="feedback-heading"
@@ -71,6 +101,16 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
         </h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">{t.feedback.subtitle}</p>
       </header>
+
+      {errorMessage && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+        >
+          {errorMessage}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <form
@@ -95,7 +135,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t.feedback.titlePlaceholder}
               required
-              className="w-full h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+              className="w-full h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
             />
           </div>
 
@@ -110,7 +150,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
               id="fb-category"
               value={category}
               onChange={(e) => setCategory(e.target.value as FeedbackCategory)}
-              className="w-full h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+              className="w-full h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
             >
               <option value="feature">{t.feedback.categories.feature}</option>
               <option value="bug">{t.feedback.categories.bug}</option>
@@ -132,7 +172,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
               value={details}
               onChange={(e) => setDetails(e.target.value)}
               placeholder={t.feedback.detailsPlaceholder}
-              className="w-full p-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50 resize-none"
+              className="w-full p-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50 resize-none"
             />
           </div>
 
@@ -207,9 +247,9 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
                             key={stage}
                             className={`flex items-center gap-1.5 text-[11px] ${
                               active
-                                ? 'text-[var(--accent-champagne)] font-semibold'
+                                ? 'text-[var(--accent-mint)] font-semibold'
                                 : reached
-                                  ? 'text-[#10B981]'
+                                  ? 'text-[#5df0a8]'
                                   : 'text-[var(--text-secondary)] opacity-60'
                             }`}
                           >
@@ -225,7 +265,7 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
                         <button
                           type="button"
                           onClick={() => void handleAdvance(item)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-champagne)] hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-mint)] hover:underline cursor-pointer"
                         >
                           <span>{t.feedback.advanceStage}</span>
                           <ArrowRight className="w-3 h-3" />

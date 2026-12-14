@@ -112,7 +112,7 @@ export const AcademicsView: React.FC<AcademicsViewProps> = ({
                 }}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   mode === 'focus'
-                    ? 'bg-[#181512] text-[#F6F3EE] dark:bg-[#F3EFEA] dark:text-[#0D0B09]'
+                    ? 'primary-action'
                     : 'text-[var(--text-secondary)]'
                 }`}
               >
@@ -128,7 +128,7 @@ export const AcademicsView: React.FC<AcademicsViewProps> = ({
                 }}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   mode === 'break'
-                    ? 'bg-[#181512] text-[#F6F3EE] dark:bg-[#F3EFEA] dark:text-[#0D0B09]'
+                    ? 'primary-action'
                     : 'text-[var(--text-secondary)]'
                 }`}
               >
@@ -152,7 +152,7 @@ export const AcademicsView: React.FC<AcademicsViewProps> = ({
                 cy="90"
                 r={radius}
                 fill="none"
-                stroke="var(--accent-champagne)"
+                stroke="var(--accent-mint)"
                 strokeWidth="6"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
@@ -177,7 +177,7 @@ export const AcademicsView: React.FC<AcademicsViewProps> = ({
                 soundEngine.playClick();
                 setRunning((r) => !r);
               }}
-              className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl bg-[#181512] text-[#F6F3EE] hover:bg-[#2A2520] dark:bg-[#F3EFEA] dark:text-[#120F0C] text-xs font-semibold cursor-pointer dark:hover:bg-[#E5DFD7] transition-colors"
+              className="primary-action inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl text-xs cursor-pointer transition-colors"
             >
               {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
               <span>{running ? t.academics.pauseTimer : t.academics.startTimer}</span>
@@ -219,13 +219,13 @@ export const AcademicsView: React.FC<AcademicsViewProps> = ({
               <div key={track.field} className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium text-[var(--text-primary)]">{track.label}</span>
-                  <span className="tabular-nums font-semibold text-[var(--accent-champagne)]">
+                  <span className="tabular-nums font-semibold text-[var(--accent-mint)]">
                     {track.value}%
                   </span>
                 </div>
                 <div className="h-2.5 w-full rounded-full bg-[#EAE4DA] dark:bg-[#100D0B] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[var(--accent-champagne)] transition-all duration-300"
+                    className="h-full rounded-full bg-[var(--accent-mint)] transition-all duration-300"
                     style={{ width: `${track.value}%` }}
                   />
                 </div>
@@ -237,7 +237,7 @@ export const AcademicsView: React.FC<AcademicsViewProps> = ({
                   value={track.value}
                   aria-label={track.label}
                   onChange={(e) => onUpdateTrack(track.field, Number(e.target.value))}
-                  className="w-full accent-[var(--accent-champagne)] cursor-pointer"
+                  className="w-full accent-[var(--accent-mint)] cursor-pointer"
                 />
               </div>
             ))}
@@ -260,13 +260,13 @@ export const AcademicsView: React.FC<AcademicsViewProps> = ({
                 onChange={(e) => setTaskTitle(e.target.value)}
                 placeholder={t.academics.taskPlaceholder}
                 aria-label={t.academics.taskPlaceholder}
-                className="flex-1 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+                className="flex-1 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
               />
               <select
                 value={subject}
                 onChange={(e) => setSubject(e.target.value as StudyTask['subject'])}
                 aria-label={t.academics.tracksTitle}
-                className="h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+                className="h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
               >
                 <option value="qudurat">{t.academics.subjectQudurat}</option>
                 <option value="tahsili">{t.academics.subjectTahsili}</option>
@@ -306,7 +306,7 @@ export const AcademicsView: React.FC<AcademicsViewProps> = ({
                       <span
                         className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 ${
                           task.completed
-                            ? 'bg-[#10B981] border-[#10B981] text-white'
+                            ? 'bg-[#5df0a8] border-[#5df0a8] text-white'
                             : 'border-[var(--border-hairline)]'
                         }`}
                       >

@@ -104,7 +104,7 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
             </h2>
             <p className="text-xs text-[var(--text-secondary)] mt-0.5">
               {t.fitness.splitCycle}:{' '}
-              <span className="text-[var(--accent-champagne)] font-semibold">
+              <span className="text-[var(--accent-mint)] font-semibold">
                 {t.fitness.phases[split.phase]}
               </span>
             </p>
@@ -130,7 +130,7 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
                 key={phase}
                 className={`rounded-xl p-4 border ${
                   isActive
-                    ? 'bg-[var(--accent-champagne-soft)] border-[var(--accent-champagne)]/60'
+                    ? 'bg-[var(--accent-mint-soft)] border-[var(--accent-mint)]/60'
                     : 'bg-[var(--bg-surface-inner)] border-[var(--border-hairline)]'
                 }`}
               >
@@ -150,7 +150,7 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 luxury-card rounded-2xl p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Dumbbell className="w-4 h-4 text-[var(--accent-champagne)]" />
+            <Dumbbell className="w-4 h-4 text-[var(--accent-mint)]" />
             <h2 className="font-editorial text-xl font-semibold text-[var(--text-primary)]">
               {t.fitness.logWorkout}
             </h2>
@@ -163,7 +163,7 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
               onChange={(e) => setExercise(e.target.value)}
               placeholder={t.fitness.exercisePlaceholder}
               aria-label={t.fitness.exerciseLabel}
-              className="col-span-2 sm:col-span-5 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+              className="col-span-2 sm:col-span-5 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
             />
             <input
               type="number"
@@ -172,7 +172,7 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
               onChange={(e) => setSets(e.target.value)}
               aria-label={t.fitness.setsLabel}
               placeholder={t.fitness.setsLabel}
-              className="sm:col-span-2 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm tabular-nums text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+              className="sm:col-span-2 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm tabular-nums text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
             />
             <input
               type="number"
@@ -181,7 +181,7 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
               onChange={(e) => setReps(e.target.value)}
               aria-label={t.fitness.repsLabel}
               placeholder={t.fitness.repsLabel}
-              className="sm:col-span-2 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm tabular-nums text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+              className="sm:col-span-2 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm tabular-nums text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
             />
             <input
               type="number"
@@ -191,7 +191,7 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
               onChange={(e) => setWeightKg(e.target.value)}
               aria-label={t.fitness.weightLabel}
               placeholder={t.fitness.weightLabel}
-              className="sm:col-span-2 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm tabular-nums text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+              className="sm:col-span-2 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm tabular-nums text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
             />
             <button
               type="submit"
@@ -244,13 +244,13 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
         <div className="lg:col-span-5 luxury-card rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Scale className="w-4 h-4 text-[var(--accent-champagne)]" />
+              <Scale className="w-4 h-4 text-[var(--accent-mint)]" />
               <h2 className="font-editorial text-xl font-semibold text-[var(--text-primary)]">
                 {t.fitness.bodyWeightTitle}
               </h2>
             </div>
             {recentWeights.length > 0 && (
-              <span className="text-sm font-semibold tabular-nums text-[var(--accent-champagne)]">
+              <span className="text-sm font-semibold tabular-nums text-[var(--accent-mint)]">
                 {recentWeights[recentWeights.length - 1].weightKg} {t.common.kg}
               </span>
             )}
@@ -266,7 +266,7 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
               onChange={(e) => setBodyWeightInput(e.target.value)}
               placeholder={t.fitness.weightInputPlaceholder}
               aria-label={t.fitness.weightInputPlaceholder}
-              className="flex-1 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm tabular-nums text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+              className="flex-1 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm tabular-nums text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
             />
             <button
               type="submit"
@@ -291,7 +291,7 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
                 <path
                   d={weightLine}
                   fill="none"
-                  stroke="var(--accent-champagne)"
+                  stroke="var(--accent-mint)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -303,7 +303,7 @@ export const FitnessView: React.FC<FitnessViewProps> = ({
                       cy={pt.y}
                       r="4"
                       fill="var(--bg-surface)"
-                      stroke="var(--accent-champagne)"
+                      stroke="var(--accent-mint)"
                       strokeWidth="2"
                     />
                     <text

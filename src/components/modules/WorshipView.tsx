@@ -63,7 +63,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
         </div>
 
         <div className="luxury-card rounded-xl px-4 py-2.5 flex items-center gap-3 self-start sm:self-auto">
-          <Flame className="w-4 h-4 text-[var(--accent-champagne)]" />
+          <Flame className="w-4 h-4 text-[var(--accent-mint)]" />
           <div className="text-xs text-[var(--text-secondary)]">{t.worship.streak}</div>
           <div className="text-lg font-semibold tabular-nums text-[var(--text-primary)]">
             {streak} {t.common.days}
@@ -77,7 +77,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
           <h2 className="font-editorial text-xl font-semibold text-[var(--text-primary)]">
             {t.worship.prayersTitle}
           </h2>
-          <span className="text-sm font-medium tabular-nums text-[var(--accent-champagne)]">
+          <span className="text-sm font-medium tabular-nums text-[var(--accent-mint)]">
             {completedCount} / 5
           </span>
         </div>
@@ -97,8 +97,8 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                 }}
                 className={`rounded-xl p-4 border text-start transition-all cursor-pointer flex flex-col justify-between min-h-[104px] ${
                   checked
-                    ? 'bg-[#10B981]/12 border-[#10B981]/45 text-[var(--text-primary)]'
-                    : 'bg-[var(--bg-surface-inner)] border-[var(--border-hairline)] hover:border-[var(--accent-champagne)]/50 text-[var(--text-primary)]'
+                    ? 'bg-[#5df0a8]/12 border-[#5df0a8]/45 text-[var(--text-primary)]'
+                    : 'bg-[var(--bg-surface-inner)] border-[var(--border-hairline)] hover:border-[var(--accent-mint)]/50 text-[var(--text-primary)]'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -106,7 +106,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                   <span
                     className={`w-6 h-6 rounded-full flex items-center justify-center border ${
                       checked
-                        ? 'bg-[#10B981] border-[#10B981] text-white'
+                        ? 'bg-[#5df0a8] border-[#5df0a8] text-white'
                         : 'border-[var(--border-hairline)] text-transparent'
                     }`}
                   >
@@ -157,12 +157,12 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                   }}
                   className={`w-full rounded-xl p-4 border flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                     item.checked
-                      ? 'bg-[#10B981]/12 border-[#10B981]/45'
-                      : 'bg-[var(--bg-surface-inner)] border-[var(--border-hairline)] hover:border-[var(--accent-champagne)]/50'
+                      ? 'bg-[#5df0a8]/12 border-[#5df0a8]/45'
+                      : 'bg-[var(--bg-surface-inner)] border-[var(--border-hairline)] hover:border-[var(--accent-mint)]/50'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Icon className="w-4 h-4 text-[var(--accent-champagne)]" />
+                    <Icon className="w-4 h-4 text-[var(--accent-mint)]" />
                     <span className="text-sm font-medium text-[var(--text-primary)]">
                       {item.label}
                     </span>
@@ -170,7 +170,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                   <span
                     className={`w-6 h-6 rounded-full flex items-center justify-center border ${
                       item.checked
-                        ? 'bg-[#10B981] border-[#10B981] text-white'
+                        ? 'bg-[#5df0a8] border-[#5df0a8] text-white'
                         : 'border-[var(--border-hairline)] text-transparent'
                     }`}
                   >
@@ -194,13 +194,13 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               onChange={(e) => setDhikrText(e.target.value)}
               placeholder={t.worship.dhikrPlaceholder}
               aria-label={t.worship.dhikrPlaceholder}
-              className="flex-1 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+              className="flex-1 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
             />
             <select
               value={dhikrPeriod}
               onChange={(e) => setDhikrPeriod(e.target.value as 'morning' | 'evening')}
               aria-label={t.worship.athkarTitle}
-              className="h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+              className="h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
             >
               <option value="morning">{t.worship.periodMorning}</option>
               <option value="evening">{t.worship.periodEvening}</option>
@@ -236,7 +236,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                       <span
                         className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 ${
                           doneToday
-                            ? 'bg-[#10B981] border-[#10B981] text-white'
+                            ? 'bg-[#5df0a8] border-[#5df0a8] text-white'
                             : 'border-[var(--border-hairline)]'
                         }`}
                       >

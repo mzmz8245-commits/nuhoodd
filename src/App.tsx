@@ -1,4 +1,5 @@
-import React, { useEffect, useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import type {
   CoachMessage,
   DailyWellnessLog,
@@ -28,6 +29,8 @@ import { FeedbackView } from './components/modules/FeedbackView';
 export function App() {
   const [store, setStore] = useState<NuhoodStore>(() => storageService.load());
   const [activeModule, setActiveModule] = useState<ModuleId>('overview');
+  const [aiCoachModalOpen, setAiCoachModalOpen] = useState(false);
+  const planetIframeRef = useRef<HTMLIFrameElement>(null);
 
   const { language, theme, muted } = store.preferences;
   const t = translations[language];
@@ -50,6 +53,73 @@ export function App() {
   useEffect(() => {
     storageService.save(store);
   }, [store]);
+
+  useEffect(() => {
+    let mouseX = 0;
+    let mouseY = 0;
+    let scheduledFrame: number | null = null;
+
+    const forwardInteraction = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollProgress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      planetIframeRef.current?.contentWindow?.postMessage(
+        { scrollProgress, mouseX, mouseY },
+        '*'
+      );
+    };
+
+    const scheduleForwardInteraction = () => {
+      if (scheduledFrame !== null) return;
+      scheduledFrame = window.requestAnimationFrame(() => {
+        scheduledFrame = null;
+        forwardInteraction();
+      });
+    };
+
+    const handleMouseMove = (event: MouseEvent) => {
+      mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+      mouseY = (event.clientY / window.innerHeight) * 2 - 1;
+      scheduleForwardInteraction();
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!touch) return;
+      mouseX = (touch.clientX / window.innerWidth) * 2 - 1;
+      mouseY = (touch.clientY / window.innerHeight) * 2 - 1;
+      scheduleForwardInteraction();
+    };
+
+    window.addEventListener('scroll', scheduleForwardInteraction, { passive: true });
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    scheduleForwardInteraction();
+
+    return () => {
+      window.removeEventListener('scroll', scheduleForwardInteraction);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('touchmove', handleTouchMove);
+      if (scheduledFrame !== null) {
+        window.cancelAnimationFrame(scheduledFrame);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!aiCoachModalOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAiCoachModalOpen(false);
+    };
+
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [aiCoachModalOpen]);
 
   const toggleLanguage = () => {
     setStore((prev) => ({
@@ -387,14 +457,32 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen relative bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-x-hidden">
-      {/* Subtle warm bronze top-left ambient radial glow */}
+    <div
+      className="min-h-screen relative text-[var(--text-primary)] overflow-x-hidden"
+      style={{ background: 'transparent' }}
+    >
+      <iframe
+        ref={planetIframeRef}
+        src="/planet/earth.html"
+        title="3D Earth"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          width: '100vw',
+          height: '100vh',
+          border: 'none',
+          zIndex: 0,
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Subtle mint ambient glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 ambient-obsidian-glow z-0"
       />
 
-      <div className="relative z-10 flex flex-col min-h-screen">
+      <div className="relative z-[1] flex flex-col min-h-screen">
         <HeaderBar
           language={language}
           theme={theme}
@@ -419,6 +507,7 @@ export function App() {
               t={t}
               language={language}
               onNavigate={setActiveModule}
+              onOpenAiCoach={() => setAiCoachModalOpen(true)}
             />
           )}
 
@@ -496,6 +585,37 @@ export function App() {
           {activeModule === 'feedback' && <FeedbackView t={t} />}
         </main>
       </div>
+
+      {aiCoachModalOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#030816]/80 p-3 sm:p-6"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setAiCoachModalOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="coach-heading"
+            className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl p-4 sm:p-6 luxury-card"
+          >
+            <button
+              type="button"
+              onClick={() => setAiCoachModalOpen(false)}
+              aria-label={language === 'ar' ? 'إغلاق المساعد الذكي' : 'Close AI Coach'}
+              className="secondary-action absolute end-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <AiCoachView
+              store={store}
+              t={t}
+              onAppendMessages={handleAppendCoachMessages}
+              onClearMessages={handleClearCoachMessages}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -80,7 +80,7 @@ export const AiCoachView: React.FC<AiCoachViewProps> = ({
               soundEngine.playClick();
               onClearMessages();
             }}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] self-start sm:self-auto cursor-pointer"
+            className="secondary-action inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-medium self-start sm:self-auto cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>{t.aiCoach.clearChat}</span>
@@ -90,7 +90,7 @@ export const AiCoachView: React.FC<AiCoachViewProps> = ({
 
       <div className="luxury-card rounded-2xl p-5 sm:p-6 flex flex-col gap-4 min-h-[480px]">
         <div className="text-xs text-[var(--text-secondary)] pb-3 border-b border-[var(--border-hairline)] flex items-center gap-2">
-          <Bot className="w-4 h-4 text-[var(--accent-champagne)] shrink-0" />
+          <Bot className="w-4 h-4 text-[var(--accent-mint)] shrink-0" />
           <span>{t.aiCoach.contextBanner}</span>
         </div>
 
@@ -111,7 +111,7 @@ export const AiCoachView: React.FC<AiCoachViewProps> = ({
                     key={suggestion}
                     type="button"
                     onClick={() => void sendPrompt(suggestion)}
-                    className="px-3.5 py-2 rounded-xl bg-[var(--bg-surface-inner)] border border-[var(--border-hairline)] hover:border-[var(--accent-champagne)]/60 text-xs text-[var(--text-primary)] transition-colors cursor-pointer text-start"
+                    className="secondary-action px-3.5 py-2 rounded-xl text-xs transition-colors cursor-pointer text-start"
                   >
                     {suggestion}
                   </button>
@@ -163,7 +163,7 @@ export const AiCoachView: React.FC<AiCoachViewProps> = ({
             placeholder={t.aiCoach.inputPlaceholder}
             aria-label={t.aiCoach.inputPlaceholder}
             disabled={loading}
-            className="flex-1 h-11 px-4 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+            className="flex-1 h-11 px-4 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
           />
           <button
             type="submit"

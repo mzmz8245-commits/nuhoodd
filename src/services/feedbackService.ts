@@ -9,10 +9,6 @@ export interface CreateFeedbackPayload {
   category: FeedbackCategory;
 }
 
-/**
- * Repository interface designed for drop-in Supabase integration:
- * Replace the localStorage adapter methods below with `supabase.from('feedback_requests')...`
- */
 export interface FeedbackRepository {
   list(): Promise<FeedbackItem[]>;
   submit(payload: CreateFeedbackPayload): Promise<FeedbackItem>;
@@ -22,6 +18,33 @@ export interface FeedbackRepository {
 
 
 const STATUS_SEQUENCE: FeedbackStatus[] = ['Pending', 'AI Building', 'Testing', 'Deployed'];
+const FEEDBACK_CATEGORIES: FeedbackCategory[] = ['bug', 'feature', 'ui', 'performance'];
+
+interface FeedbackRow {
+  id: string | number;
+  title: string | null;
+  description: string | null;
+  category: string | null;
+  status: string | null;
+  created_at: string | null;
+}
+
+function mapFeedbackRow(row: FeedbackRow): FeedbackItem {
+  const status = STATUS_SEQUENCE.includes(row.status as FeedbackStatus)
+    ? (row.status as FeedbackStatus)
+    : 'Pending';
+
+  return {
+    id: String(row.id),
+    title: row.title ?? '',
+    details: row.description ?? '',
+    category: FEEDBACK_CATEGORIES.includes(row.category as FeedbackCategory)
+      ? (row.category as FeedbackCategory)
+      : 'feature',
+    status,
+    createdAt: row.created_at ?? new Date().toISOString(),
+  };
+}
 
 export function getNextFeedbackStatus(current: FeedbackStatus): FeedbackStatus {
   const idx = STATUS_SEQUENCE.indexOf(current);
@@ -56,18 +79,10 @@ export const feedbackService: FeedbackRepository = {
         .from('feedback')
         .select('*')
         .order('created_at', { ascending: false });
-      if (!error && data) {
-        const mapped: FeedbackItem[] = data.map((row: any) => ({
-          id: String(row.id),
-          title: row.title || '',
-          details: row.description || '',
-          category: row.category || 'feature',
-          status: (row.status || 'Pending') as FeedbackStatus,
-          createdAt: row.created_at || new Date().toISOString(),
-        }));
-        writeLocalQueue(mapped);
-        return mapped;
-      }
+      if (error) throw new Error(`Failed to load reports: ${error.message}`);
+      const mapped = (data ?? []).map((row: FeedbackRow) => mapFeedbackRow(row));
+      writeLocalQueue(mapped);
+      return mapped;
     }
     return readLocalQueue();
   },
@@ -84,19 +99,12 @@ export const feedbackService: FeedbackRepository = {
         })
         .select()
         .single();
-      if (!error && data) {
-        const entry: FeedbackItem = {
-          id: String(data.id),
-          title: data.title,
-          details: data.description,
-          category: data.category,
-          status: (data.status || 'Pending') as FeedbackStatus,
-          createdAt: data.created_at || new Date().toISOString(),
-        };
-        const existing = readLocalQueue().filter((i) => i.id !== entry.id);
-        writeLocalQueue([entry, ...existing]);
-        return entry;
-      }
+      if (error) throw new Error(`Failed to save report: ${error.message}`);
+      if (!data) throw new Error('Failed to save report: Supabase returned no record.');
+      const entry = mapFeedbackRow(data as FeedbackRow);
+      const existing = readLocalQueue().filter((i) => i.id !== entry.id);
+      writeLocalQueue([entry, ...existing]);
+      return entry;
     }
     const existing = readLocalQueue();
     const entry: FeedbackItem = {
@@ -113,7 +121,18 @@ export const feedbackService: FeedbackRepository = {
 
   async advanceStatus(id: string, nextStatus: FeedbackStatus): Promise<FeedbackItem | null> {
     if (supabase) {
-      await supabase.from('feedback').update({ status: nextStatus }).eq('id', id);
+      const { data, error } = await supabase
+        .from('feedback')
+        .update({ status: nextStatus })
+        .eq('id', id)
+        .select()
+        .maybeSingle();
+      if (error) throw new Error(`Failed to update report: ${error.message}`);
+      if (!data) throw new Error('Failed to update report: no matching record was returned.');
+      const updatedItem = mapFeedbackRow(data as FeedbackRow);
+      const existing = readLocalQueue();
+      writeLocalQueue(existing.map((item) => (item.id === id ? updatedItem : item)));
+      return updatedItem;
     }
     const existing = readLocalQueue();
     let updatedItem: FeedbackItem | null = null;
@@ -128,7 +147,8 @@ export const feedbackService: FeedbackRepository = {
 
   async remove(id: string): Promise<void> {
     if (supabase) {
-      await supabase.from('feedback').delete().eq('id', id);
+      const { error } = await supabase.from('feedback').delete().eq('id', id);
+      if (error) throw new Error(`Failed to delete report: ${error.message}`);
     }
     const existing = readLocalQueue();
     writeLocalQueue(existing.filter((item) => item.id !== id));

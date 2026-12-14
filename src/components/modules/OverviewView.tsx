@@ -14,6 +14,7 @@ interface OverviewViewProps {
   t: TranslationBundle;
   language: Language;
   onNavigate: (id: ModuleId) => void;
+  onOpenAiCoach: () => void;
 }
 
 function buildSmoothPath(coords: Array<{ x: number; y: number }>): string {
@@ -34,6 +35,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   t,
   language,
   onNavigate,
+  onOpenAiCoach,
 }) => {
   const today = getTodayIsoDate();
   const metrics = useMemo(() => computeDailyOverviewMetrics(store, today), [store, today]);
@@ -118,7 +120,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <p className="mt-1 text-sm text-[var(--text-secondary)]">{t.overview.subtitle}</p>
         </div>
         <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] tabular-nums">
-          <Flame className="w-4 h-4 text-[var(--accent-champagne)]" />
+          <Flame className="w-4 h-4 text-[var(--accent-mint)]" />
           <span>{t.overview.streakLabel}:</span>
           <span className="font-semibold text-[var(--text-primary)]">
             {metrics.worshipStreak} {t.common.days}
@@ -136,17 +138,17 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               soundEngine.playTabSwitch();
               onNavigate(kpi.target);
             }}
-            className="luxury-card rounded-2xl p-5 text-start transition-colors hover:border-[var(--accent-champagne)]/50 group cursor-pointer"
+            className="luxury-card rounded-2xl p-5 text-start transition-colors hover:border-[var(--accent-mint)]/50 group cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-[var(--text-secondary)]">
                 {kpi.label}
               </span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-secondary)] group-hover:text-[var(--accent-champagne)] transition-colors" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-secondary)] group-hover:text-[var(--accent-mint)] transition-colors" />
             </div>
             <div
               className={`mt-3 text-3xl font-semibold tabular-nums tracking-tight ${
-                kpi.accent ? 'text-[var(--accent-champagne)]' : 'text-[var(--text-primary)]'
+                kpi.accent ? 'text-[var(--accent-mint)]' : 'text-[var(--text-primary)]'
               }`}
             >
               {kpi.value}
@@ -176,7 +178,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   {activePoint.date}
                 </span>
                 <span className="mx-1.5">·</span>
-                <span className="text-[var(--accent-champagne)] font-semibold">
+                <span className="text-[var(--accent-mint)] font-semibold">
                   {activePoint.score}%
                 </span>
               </div>
@@ -191,11 +193,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               aria-label={t.overview.chartTitle}
             >
               <defs>
-                <linearGradient id="champagneAreaFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--accent-champagne)" stopOpacity="0.34" />
-                  <stop offset="100%" stopColor="var(--accent-champagne)" stopOpacity="0.0" />
+                <linearGradient id="mintAreaFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--accent-mint)" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="var(--accent-mint)" stopOpacity="0.0" />
                 </linearGradient>
-                <filter id="champagneGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <filter id="mintGlow" x="-20%" y="-20%" width="140%" height="140%">
                   <feGaussianBlur stdDeviation="3.5" result="coloredBlur" />
                   <feMerge>
                     <feMergeNode in="coloredBlur" />
@@ -223,14 +225,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
               {hasChartActivity && (
                 <>
-                  <path d={areaPath} fill="url(#champagneAreaFill)" />
+                  <path d={areaPath} fill="url(#mintAreaFill)" />
                   <path
                     d={linePath}
                     fill="none"
-                    stroke="var(--accent-champagne)"
+                    stroke="var(--accent-mint)"
                     strokeWidth="2.5"
                     strokeLinecap="round"
-                    filter="url(#champagneGlow)"
+                    filter="url(#mintGlow)"
                   />
                 </>
               )}
@@ -257,7 +259,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             y1={padTop}
                             x2={pt.x}
                             y2={height - padBottom}
-                            stroke="var(--accent-champagne)"
+                            stroke="var(--accent-mint)"
                             strokeOpacity="0.35"
                             strokeDasharray="2 3"
                           />
@@ -267,7 +269,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           cy={pt.y}
                           r={isSelected ? 6 : 4}
                           fill="var(--bg-surface)"
-                          stroke="var(--accent-champagne)"
+                          stroke="var(--accent-mint)"
                           strokeWidth={isSelected ? 3 : 2}
                         />
                         <circle
@@ -298,7 +300,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   left: `${Math.min(78, Math.max(6, (activePoint.x / width) * 100 - 10))}%`,
                 }}
               >
-                <div className="font-semibold text-[#D8C3A5] mb-1">{activePoint.date}</div>
+                <div className="font-semibold text-[#9ef8cb] mb-1">{activePoint.date}</div>
                 <div className="flex justify-between gap-4">
                   <span className="text-[#9A9187]">{t.overview.tooltipScore}</span>
                   <span className="font-semibold">{activePoint.score}%</span>
@@ -373,14 +375,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <div className="flex items-center gap-2.5 min-w-0">
                     <CheckCircle2
                       className={`w-4 h-4 shrink-0 ${
-                        row.done ? 'text-[#10B981]' : 'text-[var(--text-secondary)]'
+                        row.done ? 'text-[#5df0a8]' : 'text-[var(--text-secondary)]'
                       }`}
                     />
                     <span className="text-sm text-[var(--text-primary)] truncate">
                       {row.label}
                     </span>
                   </div>
-                  <span className="text-sm font-semibold tabular-nums text-[var(--accent-champagne)]">
+                  <span className="text-sm font-semibold tabular-nums text-[var(--accent-mint)]">
                     {row.value}
                   </span>
                 </button>
@@ -392,9 +394,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             type="button"
             onClick={() => {
               soundEngine.playTabSwitch();
-              onNavigate('ai-coach');
+              onOpenAiCoach();
             }}
-            className="mt-5 w-full py-2.5 px-4 rounded-xl bg-[var(--bg-surface-inner)] border border-[var(--border-hairline)] hover:border-[var(--accent-champagne)]/60 text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="secondary-action mt-5 w-full py-2.5 px-4 rounded-xl text-xs font-medium transition-colors cursor-pointer"
           >
             {t.nav['ai-coach']}
           </button>

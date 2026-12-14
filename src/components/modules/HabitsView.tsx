@@ -77,19 +77,19 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
         <div className="luxury-card rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Droplets className="w-4 h-4 text-[var(--accent-champagne)]" />
+              <Droplets className="w-4 h-4 text-[var(--accent-mint)]" />
               <h2 className="font-editorial text-xl font-semibold text-[var(--text-primary)]">
                 {t.habits.waterTitle}
               </h2>
             </div>
-            <span className="text-sm font-semibold tabular-nums text-[var(--accent-champagne)]">
+            <span className="text-sm font-semibold tabular-nums text-[var(--accent-mint)]">
               {wellness.waterCups} / {wellness.waterGoalCups} {t.common.cups}
             </span>
           </div>
 
           <div className="h-2.5 w-full rounded-full bg-[#EAE4DA] dark:bg-[#100D0B] overflow-hidden">
             <div
-              className="h-full rounded-full bg-[var(--accent-champagne)] transition-all duration-300"
+              className="h-full rounded-full bg-[var(--accent-mint)] transition-all duration-300"
               style={{ width: `${waterPct}%` }}
             />
           </div>
@@ -112,7 +112,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                 soundEngine.playComplete();
                 onUpdateWellness(today, { waterCups: wellness.waterCups + 1 });
               }}
-              className="flex-1 h-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#181512] text-[#F6F3EE] hover:bg-[#2A2520] dark:bg-[#F3EFEA] dark:text-[#120F0C] text-xs font-semibold cursor-pointer dark:hover:bg-[#E5DFD7] transition-colors"
+              className="primary-action flex-1 h-10 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs cursor-pointer transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>+1 {t.common.cups}</span>
@@ -123,12 +123,12 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
         <div className="luxury-card rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Moon className="w-4 h-4 text-[var(--accent-champagne)]" />
+              <Moon className="w-4 h-4 text-[var(--accent-mint)]" />
               <h2 className="font-editorial text-xl font-semibold text-[var(--text-primary)]">
                 {t.habits.sleepTitle}
               </h2>
             </div>
-            <span className="text-sm font-semibold tabular-nums text-[var(--accent-champagne)]">
+            <span className="text-sm font-semibold tabular-nums text-[var(--accent-mint)]">
               {wellness.sleepHours} {t.common.hours}
             </span>
           </div>
@@ -143,7 +143,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
               onChange={(e) => setSleepInput(e.target.value)}
               placeholder={t.habits.sleepHoursLabel}
               aria-label={t.habits.sleepHoursLabel}
-              className="flex-1 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm tabular-nums text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+              className="flex-1 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm tabular-nums text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
             />
             <button
               type="submit"
@@ -168,7 +168,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t.habits.habitPlaceholder}
             aria-label={t.habits.habitPlaceholder}
-            className="sm:col-span-6 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+            className="sm:col-span-6 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
           />
           <input
             type="number"
@@ -177,7 +177,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             onChange={(e) => setTarget(e.target.value)}
             placeholder={t.habits.targetPlaceholder}
             aria-label={t.habits.targetPlaceholder}
-            className="sm:col-span-2 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm tabular-nums text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+            className="sm:col-span-2 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm tabular-nums text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
           />
           <input
             type="text"
@@ -185,7 +185,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
             onChange={(e) => setUnit(e.target.value)}
             placeholder={t.habits.unitPlaceholder}
             aria-label={t.habits.unitPlaceholder}
-            className="sm:col-span-2 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+            className="sm:col-span-2 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
           />
           <button
             type="submit"
@@ -234,7 +234,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                           cy="32"
                           r={r}
                           fill="none"
-                          stroke={isDone ? '#10B981' : 'var(--accent-champagne)'}
+                          stroke={isDone ? '#5df0a8' : 'var(--accent-mint)'}
                           strokeWidth="4.5"
                           strokeLinecap="round"
                           strokeDasharray={circ}
@@ -277,7 +277,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
                         onStepHabit(habit.id, today, 1);
                       }}
                       aria-label={`Increment ${habit.title}`}
-                      className="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-[#181512] text-[#F6F3EE] dark:bg-[#F3EFEA] dark:text-[#120F0C] cursor-pointer"
+                      className="primary-action w-8 h-8 inline-flex items-center justify-center rounded-lg cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>

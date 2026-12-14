@@ -169,9 +169,9 @@ export const ElasticPillNav: React.FC<ElasticPillNavProps> = ({
   return (
     <nav
       aria-label={language === 'ar' ? 'التنقل الرئيسي' : 'Primary Navigation'}
-      className="w-full px-4 sm:px-8 pt-3 pb-2 flex justify-center"
+      className="main-nav-container flex justify-center"
     >
-      <div className="relative inline-flex items-center p-1 rounded-2xl bg-[#EAE4DA] dark:bg-[#181411] border border-[#181512]/10 dark:border-[#F3EFEA]/10 overflow-x-auto max-w-full no-scrollbar">
+      <div className="nav-glass relative inline-flex items-center p-1 rounded-2xl overflow-x-auto max-w-full no-scrollbar">
         <div ref={containerRef} className="relative inline-flex items-center min-w-max">
           {/* Layer 1: Base Layer */}
           {MODULE_ORDER.map((id) => {
@@ -187,7 +187,7 @@ export const ElasticPillNav: React.FC<ElasticPillNavProps> = ({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleTabClick(id)}
-                className="shrink-0 whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium text-[#6E675F] dark:text-[#9A9187] hover:text-[#181512] dark:hover:text-[#F3EFEA] flex items-center gap-2 transition-colors cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#D8C3A5]"
+                className="nav-pill-button shrink-0 whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5df0a8]"
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{labels[id]}</span>
@@ -195,11 +195,11 @@ export const ElasticPillNav: React.FC<ElasticPillNavProps> = ({
             );
           })}
 
-          {/* Layer 2: Clipped Active Overlay (Solid Warm Ivory / Obsidian, zero blur/glow) */}
+          {/* Layer 2: Clipped active mint-green pill overlay */}
           <div
             ref={overlayRef}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center rounded-xl bg-[#181512] text-[#F6F3EE] dark:bg-[#F3EFEA] dark:text-[#120F0C] font-semibold"
+            className="active-nav-pill pointer-events-none absolute inset-0 flex items-center rounded-xl"
             style={{ clipPath: 'inset(0px 100% 0px 0px round 12px)' }}
           >
             {MODULE_ORDER.map((id) => {

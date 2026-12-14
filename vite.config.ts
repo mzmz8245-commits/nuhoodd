@@ -4,6 +4,10 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+const noCacheHeaders = {
+  'Cache-Control': 'no-cache, no-store, must-revalidate',
+};
+
 export default defineConfig(() => {
   return {
     plugins: [
@@ -39,6 +43,10 @@ export default defineConfig(() => {
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      headers: noCacheHeaders,
+    },
+    preview: {
+      headers: noCacheHeaders,
     },
   };
 });

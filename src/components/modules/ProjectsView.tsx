@@ -39,8 +39,8 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
 
   const priorityDotClass = (p: ProjectPriority) => {
     if (p === 'high') return 'bg-rose-400';
-    if (p === 'medium') return 'bg-[var(--accent-champagne)]';
-    return 'bg-[#10B981]';
+    if (p === 'medium') return 'bg-[var(--accent-mint)]';
+    return 'bg-[#5df0a8]';
   };
 
   return (
@@ -66,7 +66,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t.projects.titlePlaceholder}
           aria-label={t.projects.titlePlaceholder}
-          className="md:col-span-4 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+          className="md:col-span-4 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
         />
         <input
           type="text"
@@ -74,13 +74,13 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
           onChange={(e) => setDescription(e.target.value)}
           placeholder={t.projects.descPlaceholder}
           aria-label={t.projects.descPlaceholder}
-          className="md:col-span-4 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+          className="md:col-span-4 h-10 px-3.5 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] placeholder-[#6E675F] dark:placeholder-[#6E665F] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
         />
         <select
           value={priority}
           onChange={(e) => setPriority(e.target.value as ProjectPriority)}
           aria-label={t.projects.priorityLabel}
-          className="md:col-span-2 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] focus:outline-none focus:border-[#B38F5B]/60 dark:focus:border-[#D8C3A5]/50"
+          className="md:col-span-2 h-10 px-3 rounded-xl bg-[#F6F3EE] dark:bg-[#100D0B] border border-[#181512]/12 dark:border-[#F3EFEA]/10 text-sm text-[#181512] dark:text-[#F3EFEA] focus:outline-none focus:border-[#5df0a8]/60 dark:focus:border-[#9ef8cb]/50"
         >
           <option value="high">{t.projects.priorities.high}</option>
           <option value="medium">{t.projects.priorities.medium}</option>
@@ -186,7 +186,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                                   onMoveProject(task.id, nextCol);
                                 }}
                                 aria-label={t.projects.moveForward}
-                                className="p-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--accent-champagne)] cursor-pointer"
+                                className="p-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--accent-mint)] cursor-pointer"
                               >
                                 {language === 'ar' ? (
                                   <ArrowLeft className="w-3.5 h-3.5" />
