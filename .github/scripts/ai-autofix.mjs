@@ -52,7 +52,7 @@ ${context}`;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function callModelWithRetry(model, retries = 3) {
+async function callModelWithRetry(model, retries = 1) {
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`, {
@@ -74,13 +74,13 @@ async function callModelWithRetry(model, retries = 3) {
       const code = data?.error?.code;
       console.log(`Model ${model} attempt ${attempt}/${retries} issue:`, data?.error?.message || 'empty');
       if (code === 503 || code === 429 || r.status === 503 || r.status === 429) {
-        await sleep(3000 * attempt);
+        await sleep(1000);
         continue;
       }
       return null;
     } catch (err) {
       console.log(`Model ${model} attempt ${attempt}/${retries} network error:`, err.message);
-      await sleep(3000 * attempt);
+      await sleep(1000);
     }
   }
   return null;
