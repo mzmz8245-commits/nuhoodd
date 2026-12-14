@@ -1,3 +1,10 @@
+async function loadPlaywrightSafe() {
+  try {
+    return await import("playwright");
+  } catch {
+    return null;
+  }
+}
 import fs from 'fs';
 import path from 'path';
 import { execSync, spawn } from 'child_process';
@@ -145,8 +152,8 @@ await new Promise(r => setTimeout(r, 4000));
 
 let runtimeCrash = null;
 try {
-  const { chromium } = await import('playwright');
-  const browser = await chromium.launch();
+  const { (await loadPlaywrightSafe())?.chromium } = await import('playwright');
+  const browser = await (await loadPlaywrightSafe())?.chromium.launch();
   const page = await browser.newPage();
   page.on('pageerror', err => { runtimeCrash = err.message; });
   await page.goto('http://localhost:4173', { waitUntil: 'networkidle', timeout: 25000 });
