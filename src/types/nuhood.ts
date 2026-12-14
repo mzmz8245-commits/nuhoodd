@@ -96,6 +96,25 @@ export interface FeedbackItem {
   category: FeedbackCategory;
   status: FeedbackStatus;
   createdAt: string;
+  updatedAt?: string;
+}
+
+export type FeedbackMessageSender = 'user' | 'ai' | 'system';
+
+export interface FeedbackMessage {
+  id: string;
+  feedback_id: string;
+  sender: FeedbackMessageSender;
+  content: string;
+  created_at: string;
+}
+
+export interface FeedbackNotification {
+  id: string;
+  feedbackId: string;
+  title: string;
+  body: string;
+  createdAt: string;
 }
 
 export interface CoachMessage {

@@ -18,3 +18,19 @@ View your app in AI Studio: https://ai.studio/apps/e8698f88-93c1-4acd-af92-44e0b
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Feedback conversations and notifications
+
+The feedback screen reads and writes report conversations in the Supabase
+`feedback_messages` table. Configure `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_ANON_KEY` as usual, and ensure the table's Row Level Security
+policies allow the intended app users to read and write messages.
+
+To enable browser push subscriptions, set `VITE_VAPID_PUBLIC_KEY` to the public
+key for your Web Push application before building the app. The app registers
+`/sw.js` and saves the browser subscription in `push_subscriptions`. Sending
+push messages while the app is closed still requires a trusted server-side Web
+Push sender using the matching VAPID private key; the browser app does not hold
+or use that private key. While the app is open, it checks for report updates
+periodically and can show in-app and browser notifications when permission is
+granted.

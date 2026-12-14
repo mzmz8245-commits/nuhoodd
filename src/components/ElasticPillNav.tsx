@@ -46,6 +46,7 @@ interface ElasticPillNavProps {
   onSelect: (id: ModuleId) => void;
   labels: Record<ModuleId, string>;
   language: Language;
+  badgeCount?: number;
 }
 
 export const ElasticPillNav: React.FC<ElasticPillNavProps> = ({
@@ -53,6 +54,7 @@ export const ElasticPillNav: React.FC<ElasticPillNavProps> = ({
   onSelect,
   labels,
   language,
+  badgeCount = 0,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -186,11 +188,21 @@ export const ElasticPillNav: React.FC<ElasticPillNavProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
+                aria-label={
+                  id === 'feedback' && badgeCount > 0
+                    ? `${labels[id]} (${badgeCount})`
+                    : labels[id]
+                }
                 onClick={() => handleTabClick(id)}
                 className="nav-pill-button shrink-0 whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#5df0a8]"
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{labels[id]}</span>
+                {id === 'feedback' && badgeCount > 0 && (
+                  <span className="inline-flex min-w-4 h-4 items-center justify-center rounded-full bg-[#5df0a8] px-1 text-[10px] font-bold text-[#031811]">
+                    {badgeCount > 9 ? '9+' : badgeCount}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -214,6 +226,11 @@ export const ElasticPillNav: React.FC<ElasticPillNavProps> = ({
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span>{labels[id]}</span>
+                  {id === 'feedback' && badgeCount > 0 && (
+                    <span className="inline-flex min-w-4 h-4 items-center justify-center rounded-full bg-[#031811]/15 px-1 text-[10px] font-bold text-[#031811]">
+                      {badgeCount > 9 ? '9+' : badgeCount}
+                    </span>
+                  )}
                 </span>
               );
             })}

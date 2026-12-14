@@ -182,6 +182,26 @@ export interface TranslationBundle {
     emptyTimeline: string;
     emptyTimelineHint: string;
     advanceStage: string;
+    chatTitle: string;
+    chatPlaceholder: string;
+    sendMessage: string;
+    userLabel: string;
+    aiLabel: string;
+    systemLabel: string;
+    autoReply: string;
+    enableNotifications: string;
+    enablingNotifications: string;
+    notificationsEnabled: string;
+    notificationTitle: string;
+    notificationAiReply: string;
+    notificationCompleted: string;
+    dismissNotification: string;
+    dismissAllNotifications: string;
+    pushUnsupported: string;
+    pushPermissionDenied: string;
+    pushConfigMissing: string;
+    pushSupabaseMissing: string;
+    pushError: string;
     statuses: {
       Pending: string;
       'AI Building': string;
@@ -387,6 +407,26 @@ export const translations: Record<Language, TranslationBundle> = {
       emptyTimeline: 'لا توجد طلبات مسجلة بعد',
       emptyTimelineHint: 'أي بلاغ أو مقترح تضيفه سيظهر هنا مع مسار التنفيذ.',
       advanceStage: 'تحديث المرحلة',
+      chatTitle: 'محادثة البلاغ',
+      chatPlaceholder: 'اكتب رسالة متابعة...',
+      sendMessage: 'إرسال',
+      userLabel: 'أنت',
+      aiLabel: 'الذكاء الاصطناعي',
+      systemLabel: 'النظام',
+      autoReply: 'تم استلام رسالتك وإضافتها إلى متابعة هذا البلاغ.',
+      enableNotifications: 'تفعيل الإشعارات',
+      enablingNotifications: 'جارٍ التفعيل...',
+      notificationsEnabled: 'الإشعارات مفعّلة',
+      notificationTitle: 'تحديث في البلاغات',
+      notificationAiReply: 'لديك رد جديد على أحد البلاغات.',
+      notificationCompleted: 'تم تحديث حالة أحد البلاغات.',
+      dismissNotification: 'إخفاء الإشعار',
+      dismissAllNotifications: 'إخفاء الكل',
+      pushUnsupported: 'هذا المتصفح لا يدعم إشعارات Push.',
+      pushPermissionDenied: 'لم يتم السماح بإشعارات المتصفح.',
+      pushConfigMissing: 'يلزم إعداد مفتاح VAPID العام لتفعيل إشعارات Push.',
+      pushSupabaseMissing: 'اتصال Supabase غير مُعد لحفظ الاشتراك.',
+      pushError: 'تعذر تفعيل الإشعارات. تحقق من الإعدادات والاتصال.',
       statuses: {
         Pending: 'قيد المراجعة',
         'AI Building': 'قيد التطوير بالذكاء الاصطناعي',
@@ -590,6 +630,26 @@ export const translations: Record<Language, TranslationBundle> = {
       emptyTimeline: 'No feedback items submitted yet',
       emptyTimelineHint: 'Requests submitted here enter the Pending → AI Building → Testing → Deployed pipeline.',
       advanceStage: 'Advance Stage',
+      chatTitle: 'Report conversation',
+      chatPlaceholder: 'Write a follow-up message...',
+      sendMessage: 'Send',
+      userLabel: 'You',
+      aiLabel: 'AI',
+      systemLabel: 'System',
+      autoReply: 'Your message has been received and added to this report.',
+      enableNotifications: 'Enable notifications',
+      enablingNotifications: 'Enabling...',
+      notificationsEnabled: 'Notifications enabled',
+      notificationTitle: 'Feedback update',
+      notificationAiReply: 'A new reply is available on one of your reports.',
+      notificationCompleted: 'One of your reports has been completed.',
+      dismissNotification: 'Dismiss notification',
+      dismissAllNotifications: 'Dismiss all',
+      pushUnsupported: 'This browser does not support push notifications.',
+      pushPermissionDenied: 'Browser notification permission was not granted.',
+      pushConfigMissing: 'A VAPID public key is required to enable push notifications.',
+      pushSupabaseMissing: 'Supabase is not configured to save the subscription.',
+      pushError: 'Could not enable notifications. Check your configuration and connection.',
       statuses: {
         Pending: 'Pending',
         'AI Building': 'AI Building',

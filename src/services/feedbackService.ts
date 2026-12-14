@@ -26,6 +26,7 @@ interface FeedbackRow {
   category: string | null;
   status: string | null;
   created_at: string | null;
+  updated_at?: string | null;
 }
 
 function mapFeedbackRow(row: FeedbackRow): FeedbackItem {
@@ -42,6 +43,7 @@ function mapFeedbackRow(row: FeedbackRow): FeedbackItem {
       : 'feature',
     status,
     createdAt: row.created_at ?? new Date().toISOString(),
+    updatedAt: row.updated_at ?? undefined,
   };
 }
 

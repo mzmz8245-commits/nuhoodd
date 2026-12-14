@@ -1,38 +1,118 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, Clock, Hammer, Rocket, Trash2 } from 'lucide-react';
-import type { FeedbackCategory, FeedbackItem, FeedbackStatus } from '../../types/nuhood';
+import {
+  ArrowRight,
+  Bell,
+  CheckCircle2,
+  Clock,
+  Hammer,
+  MessageCircle,
+  Rocket,
+  Send,
+  Trash2,
+} from 'lucide-react';
+import type {
+  FeedbackCategory,
+  FeedbackItem,
+  FeedbackMessage,
+  FeedbackStatus,
+  Language,
+} from '../../types/nuhood';
 import type { TranslationBundle } from '../../i18n/translations';
 import { feedbackService, getNextFeedbackStatus } from '../../services/feedbackService';
+import { feedbackMessageService } from '../../services/feedbackMessageService';
+import { enablePushNotifications } from '../../services/pushNotificationService';
+import { supabase } from '../../services/supabaseClient';
 import { soundEngine } from '../../utils/soundEngine';
 
 interface FeedbackViewProps {
   t: TranslationBundle;
+  language: Language;
 }
 
 const TIMELINE_STAGES: FeedbackStatus[] = ['Pending', 'AI Building', 'Testing', 'Deployed'];
 
-export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
+function groupMessages(messages: FeedbackMessage[]): Record<string, FeedbackMessage[]> {
+  return messages.reduce<Record<string, FeedbackMessage[]>>((grouped, message) => {
+    grouped[message.feedback_id] = [...(grouped[message.feedback_id] ?? []), message];
+    return grouped;
+  }, {});
+}
+
+function mergeMessages(
+  current: Record<string, FeedbackMessage[]>,
+  feedbackId: string,
+  messages: FeedbackMessage[]
+): Record<string, FeedbackMessage[]> {
+  const existing = current[feedbackId] ?? [];
+  const byId = new Map(existing.map((message) => [message.id, message]));
+  messages.forEach((message) => byId.set(message.id, message));
+  return {
+    ...current,
+    [feedbackId]: [...byId.values()].sort((a, b) =>
+      a.created_at.localeCompare(b.created_at)
+    ),
+  };
+}
+
+export const FeedbackView: React.FC<FeedbackViewProps> = ({ t, language }) => {
   const [items, setItems] = useState<FeedbackItem[]>([]);
+  const [messagesByFeedback, setMessagesByFeedback] = useState<
+    Record<string, FeedbackMessage[]>
+  >({});
   const [title, setTitle] = useState('');
   const [details, setDetails] = useState('');
   const [category, setCategory] = useState<FeedbackCategory>('feature');
   const [submitting, setSubmitting] = useState(false);
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [sendingMessageId, setSendingMessageId] = useState<string | null>(null);
+  const [enablingNotifications, setEnablingNotifications] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    void feedbackService
-      .list()
-      .then((loadedItems) => {
-        if (active) setItems(loadedItems);
-      })
-      .catch((error: unknown) => {
+    let isRefreshing = false;
+    const refresh = async () => {
+      if (isRefreshing) return;
+      isRefreshing = true;
+      try {
+        const loadedItems = await feedbackService.list();
+        const loadedMessages = await feedbackMessageService.listForFeedbacks(
+          loadedItems.map((item) => item.id)
+        );
+        if (active) {
+          setItems(loadedItems);
+          setMessagesByFeedback(groupMessages(loadedMessages));
+          setErrorMessage(null);
+        }
+      } catch (error) {
         if (active) {
           setErrorMessage(error instanceof Error ? error.message : 'Failed to load reports.');
         }
-      });
+      } finally {
+        isRefreshing = false;
+      }
+    };
+
+    void refresh();
+    const intervalId = window.setInterval(() => void refresh(), 20_000);
+    const channel = supabase
+      ?.channel('nuhood-feedback-chat')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'feedback_messages' },
+        () => void refresh()
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'feedback' },
+        () => void refresh()
+      )
+      .subscribe();
     return () => {
       active = false;
+      window.clearInterval(intervalId);
+      if (channel) void supabase?.removeChannel(channel);
     };
   }, []);
 
@@ -77,6 +157,66 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
       setItems((prev) => prev.filter((item) => item.id !== id));
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Failed to delete report.');
+    }
+  };
+
+  const handleSendMessage = async (event: React.FormEvent, item: FeedbackItem) => {
+    event.preventDefault();
+    const content = (replyDrafts[item.id] ?? '').trim();
+    if (!content || sendingMessageId) return;
+
+    setSendingMessageId(item.id);
+    setErrorMessage(null);
+    soundEngine.playClick();
+    try {
+      const savedMessage = await feedbackMessageService.send(item.id, 'user', content);
+      setMessagesByFeedback((current) =>
+        mergeMessages(current, item.id, [savedMessage])
+      );
+      setReplyDrafts((current) => ({ ...current, [item.id]: '' }));
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to send message.');
+      setSendingMessageId(null);
+      return;
+    }
+
+    try {
+      const acknowledgement = await feedbackMessageService.send(
+        item.id,
+        'system',
+        t.feedback.autoReply
+      );
+      setMessagesByFeedback((current) =>
+        mergeMessages(current, item.id, [acknowledgement])
+      );
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to save the reply.');
+    } finally {
+      setSendingMessageId(null);
+    }
+  };
+
+  const handleEnableNotifications = async () => {
+    setEnablingNotifications(true);
+    setErrorMessage(null);
+    try {
+      await enablePushNotifications();
+      setPushEnabled(true);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : '';
+      const translatedError =
+        code === 'PUSH_UNSUPPORTED' || code === 'NOTIFICATION_UNSUPPORTED'
+          ? t.feedback.pushUnsupported
+          : code === 'NOTIFICATION_PERMISSION_DENIED'
+            ? t.feedback.pushPermissionDenied
+            : code === 'VAPID_PUBLIC_KEY_MISSING'
+              ? t.feedback.pushConfigMissing
+              : code === 'SUPABASE_UNCONFIGURED'
+                ? t.feedback.pushSupabaseMissing
+                : t.feedback.pushError;
+      setErrorMessage(translatedError);
+    } finally {
+      setEnablingNotifications(false);
     }
   };
 
@@ -179,20 +319,35 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
           <button
             type="submit"
             disabled={submitting || !title.trim()}
-            className="w-full h-10 rounded-xl bg-[#181512] text-[#F6F3EE] hover:bg-[#2A2520] dark:bg-[#F3EFEA] dark:text-[#120F0C] text-xs font-semibold cursor-pointer dark:hover:bg-[#E5DFD7] transition-colors disabled:opacity-45"
+            className="primary-action w-full h-10 rounded-xl text-xs font-semibold cursor-pointer transition-colors disabled:opacity-45"
           >
             {t.feedback.submit}
           </button>
         </form>
 
         <div className="lg:col-span-7 luxury-card rounded-2xl p-6 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-editorial text-xl font-semibold text-[var(--text-primary)]">
               {t.feedback.timelineTitle}
             </h2>
-            <span className="text-xs tabular-nums text-[var(--text-secondary)]">
-              {items.length}
-            </span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => void handleEnableNotifications()}
+                disabled={enablingNotifications || pushEnabled}
+                className="secondary-action inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium disabled:opacity-70"
+              >
+                <Bell className="h-3.5 w-3.5" />
+                {pushEnabled
+                  ? t.feedback.notificationsEnabled
+                  : enablingNotifications
+                    ? t.feedback.enablingNotifications
+                    : t.feedback.enableNotifications}
+              </button>
+              <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+                {items.length}
+              </span>
+            </div>
           </div>
 
           {items.length === 0 ? (
@@ -214,7 +369,9 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
                       <div className="min-w-0">
                         <div className="text-xs text-[var(--text-secondary)]">
                           {t.feedback.categories[item.category]} ·{' '}
-                          {new Date(item.createdAt).toLocaleDateString()}
+                          {new Date(item.createdAt).toLocaleDateString(
+                            language === 'ar' ? 'ar' : 'en'
+                          )}
                         </div>
                         <h3 className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">
                           {item.title}
@@ -272,6 +429,70 @@ export const FeedbackView: React.FC<FeedbackViewProps> = ({ t }) => {
                         </button>
                       </div>
                     )}
+
+                    <div className="border-t border-[var(--border-hairline)] pt-3">
+                      <h4 className="mb-2 flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+                        <MessageCircle className="h-3.5 w-3.5 text-[var(--accent-mint)]" />
+                        {t.feedback.chatTitle}
+                      </h4>
+                      <div
+                        aria-live="polite"
+                        className="mb-3 max-h-48 space-y-2 overflow-y-auto"
+                      >
+                        {(messagesByFeedback[item.id] ?? []).map((message) => (
+                          <div
+                            key={message.id}
+                            className={`rounded-lg px-3 py-2 text-xs ${
+                              message.sender === 'user'
+                                ? 'ms-4 bg-[rgba(93,240,168,0.12)] text-[var(--text-primary)]'
+                                : 'me-4 bg-[rgba(15,23,42,0.55)] text-[var(--text-secondary)]'
+                            }`}
+                          >
+                            <div className="mb-1 font-semibold">
+                              {message.sender === 'user'
+                                ? t.feedback.userLabel
+                                : message.sender === 'ai'
+                                  ? t.feedback.aiLabel
+                                  : t.feedback.systemLabel}
+                            </div>
+                            <p className="whitespace-pre-wrap break-words">{message.content}</p>
+                          </div>
+                        ))}
+                        {(messagesByFeedback[item.id] ?? []).length === 0 && (
+                          <p className="text-xs text-[var(--text-secondary)]">
+                            {t.feedback.chatPlaceholder}
+                          </p>
+                        )}
+                      </div>
+                      <form
+                        onSubmit={(event) => void handleSendMessage(event, item)}
+                        className="flex items-center gap-2"
+                      >
+                        <input
+                          type="text"
+                          value={replyDrafts[item.id] ?? ''}
+                          onChange={(event) =>
+                            setReplyDrafts((current) => ({
+                              ...current,
+                              [item.id]: event.target.value,
+                            }))
+                          }
+                          aria-label={`${t.feedback.chatTitle}: ${item.title}`}
+                          placeholder={t.feedback.chatPlaceholder}
+                          className="min-w-0 flex-1 rounded-xl border border-[var(--border-hairline)] bg-[rgba(8,12,26,0.55)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#5df0a8]/60"
+                        />
+                        <button
+                          type="submit"
+                          disabled={
+                            sendingMessageId !== null || !(replyDrafts[item.id] ?? '').trim()
+                          }
+                          aria-label={t.feedback.sendMessage}
+                          className="primary-action inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl disabled:opacity-45"
+                        >
+                          <Send className="h-3.5 w-3.5" />
+                        </button>
+                      </form>
+                    </div>
                   </article>
                 );
               })}

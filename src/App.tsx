@@ -25,6 +25,7 @@ import { HabitsView } from './components/modules/HabitsView';
 import { ProjectsView } from './components/modules/ProjectsView';
 import { AiCoachView } from './components/modules/AiCoachView';
 import { FeedbackView } from './components/modules/FeedbackView';
+import { useFeedbackNotifications } from './hooks/useFeedbackNotifications';
 
 export function App() {
   const [store, setStore] = useState<NuhoodStore>(() => storageService.load());
@@ -34,6 +35,12 @@ export function App() {
 
   const { language, theme, muted } = store.preferences;
   const t = translations[language];
+  const {
+    notifications,
+    error: notificationError,
+    dismissNotification,
+    dismissAll,
+  } = useFeedbackNotifications(t.feedback);
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -498,9 +505,68 @@ export function App() {
           onSelect={setActiveModule}
           labels={t.nav}
           language={language}
+          badgeCount={notifications.length}
         />
 
+        {notifications.length > 0 && (
+          <aside
+            aria-label={t.feedback.notificationTitle}
+            className="fixed end-4 top-24 z-[80] w-[min(24rem,calc(100vw-2rem))] space-y-2"
+          >
+            <div className="flex items-center justify-between rounded-xl px-3 py-2 luxury-card">
+              <span className="text-xs font-semibold text-[var(--text-primary)]">
+                {t.feedback.notificationTitle}
+              </span>
+              <button
+                type="button"
+                onClick={dismissAll}
+                className="text-[11px] text-[var(--accent-mint)] hover:underline"
+              >
+                {t.feedback.dismissAllNotifications}
+              </button>
+            </div>
+            {notifications.slice(-3).map((notification) => (
+              <div
+                key={notification.id}
+                className="flex items-start gap-2 rounded-xl p-3 luxury-card"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveModule('feedback');
+                    dismissNotification(notification.id);
+                  }}
+                  className="min-w-0 flex-1 text-start"
+                >
+                  <span className="block truncate text-xs font-semibold text-[var(--text-primary)]">
+                    {notification.title}
+                  </span>
+                  <span className="mt-1 block text-xs text-[var(--text-secondary)]">
+                    {notification.body}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dismissNotification(notification.id)}
+                  aria-label={t.feedback.dismissNotification}
+                  className="shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </aside>
+        )}
+
         <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-8 pt-5 pb-12">
+          {notificationError && activeModule === 'feedback' && (
+            <div
+              role="alert"
+              className="mb-4 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+            >
+              {notificationError}
+            </div>
+          )}
           {activeModule === 'overview' && (
             <OverviewView
               store={store}
@@ -582,7 +648,7 @@ export function App() {
             />
           )}
 
-          {activeModule === 'feedback' && <FeedbackView t={t} />}
+          {activeModule === 'feedback' && <FeedbackView t={t} language={language} />}
         </main>
       </div>
 
