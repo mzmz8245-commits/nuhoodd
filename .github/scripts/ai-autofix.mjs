@@ -38,7 +38,7 @@ const prompt = `You are a Principal Full-Stack React/TypeScript Engineer buildin
 The user submitted this real feature/fix request from their iPhone:
 - Title: ${report.title}
 - Category: ${report.category}
-- Details: ${report.details}
+- Details: ${report.description || report.details || ""}
 
 CRITICAL EXECUTION RULES (NO PLACEHOLDERS, NO FAKE EDITS):
 1. You MUST implement the FULL, working UI and state/database logic in the actual rendered components (check App.tsx and src/components/modules/* to ensure the component is actively mounted and visible to the user).
@@ -161,6 +161,6 @@ if (runtimeCrash) {
 await fetch(`${SUPABASE_URL}/rest/v1/feedback?id=eq.${report.id}`, {
   method: 'PATCH',
   headers,
-  body: JSON.stringify({ status: 'Published' })
+  body: JSON.stringify({ status: 'Deployed', ai_response: parsed.summary || 'تم تنفيذ التحديث بنجاح' })
 });
 console.log('SUCCESS! Real verified feature ready to deploy:', parsed.summary);

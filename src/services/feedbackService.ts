@@ -12,7 +12,7 @@ export interface CreateFeedbackPayload {
 export interface FeedbackRepository {
   list(): Promise<FeedbackItem[]>;
   submit(payload: CreateFeedbackPayload): Promise<FeedbackItem>;
-  advanceStatus(id: string, nextStatus: FeedbackStatus): Promise<FeedbackItem | null>;
+  // disabled fake client-side auto-deploy: Promise<FeedbackItem | null>;
   remove(id: string): Promise<void>;
 }
 
@@ -119,7 +119,7 @@ export const feedbackService: FeedbackRepository = {
     return entry;
   },
 
-  async advanceStatus(id: string, nextStatus: FeedbackStatus): Promise<FeedbackItem | null> {
+  async // disabled fake client-side auto-deploy: Promise<FeedbackItem | null> {
     if (supabase) {
       const { data, error } = await supabase
         .from('feedback')
