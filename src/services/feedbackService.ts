@@ -12,10 +12,9 @@ export interface CreateFeedbackPayload {
 export interface FeedbackRepository {
   list(): Promise<FeedbackItem[]>;
   submit(payload: CreateFeedbackPayload): Promise<FeedbackItem>;
-  // disabled fake client-side auto-deploy: Promise<FeedbackItem | null>;
+  advanceStatus(id: string, nextStatus: FeedbackStatus): Promise<FeedbackItem | null>;
   remove(id: string): Promise<void>;
 }
-
 
 const STATUS_SEQUENCE: FeedbackStatus[] = ['Pending', 'AI Building', 'Testing', 'Deployed'];
 const FEEDBACK_CATEGORIES: FeedbackCategory[] = ['bug', 'feature', 'ui', 'performance'];
@@ -68,7 +67,7 @@ function writeLocalQueue(items: FeedbackItem[]): void {
   try {
     window.localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(items));
   } catch {
-    // Ignore storage errors
+    // Ignore storage errors.
   }
 }
 
@@ -102,11 +101,11 @@ export const feedbackService: FeedbackRepository = {
       if (error) throw new Error(`Failed to save report: ${error.message}`);
       if (!data) throw new Error('Failed to save report: Supabase returned no record.');
       const entry = mapFeedbackRow(data as FeedbackRow);
-      const existing = readLocalQueue().filter((i) => i.id !== entry.id);
+      const existing = readLocalQueue().filter((item) => item.id !== entry.id);
       writeLocalQueue([entry, ...existing]);
       return entry;
     }
-    const existing = readLocalQueue();
+
     const entry: FeedbackItem = {
       id: `fb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       title: payload.title.trim(),
@@ -115,36 +114,35 @@ export const feedbackService: FeedbackRepository = {
       status: 'Pending',
       createdAt: new Date().toISOString(),
     };
-    writeLocalQueue([entry, ...existing]);
+    writeLocalQueue([entry, ...readLocalQueue()]);
     return entry;
   },
 
-  async // disabled fake client-side auto-deploy: Promise<FeedbackItem | null> {
-  },
-
   async advanceStatus(id: string, nextStatus: FeedbackStatus): Promise<FeedbackItem | null> {
-    if (supabase)
-      const { data, error } = await supabase
-        .from('feedback')
-        .update({ status: nextStatus })
-        .eq('id', id)
-        .select()
-        .maybeSingle();
-      if (error) throw new Error(`Failed to update report: ${error.message}`);
-      if (!data) throw new Error('Failed to update report: no matching record was returned.');
-      const updatedItem = mapFeedbackRow(data as FeedbackRow);
-      const existing = readLocalQueue();
-      writeLocalQueue(existing.map((item) => (item.id === id ? updatedItem : item)));
+    if (!supabase) {
+      const queue = readLocalQueue();
+      const index = queue.findIndex((item) => item.id === id);
+      if (index === -1) return null;
+
+      const updatedItem: FeedbackItem = { ...queue[index], status: nextStatus };
+      const updatedQueue = [...queue];
+      updatedQueue[index] = updatedItem;
+      writeLocalQueue(updatedQueue);
       return updatedItem;
     }
-    const existing = readLocalQueue();
-    let updatedItem: FeedbackItem | null = null;
-    const next = existing.map((item) => {
-      if (item.id !== id) return item;
-      updatedItem = { ...item, status: nextStatus };
-      return updatedItem;
-    });
-    writeLocalQueue(next);
+
+    const { data, error } = await supabase
+      .from('feedback')
+      .update({ status: nextStatus })
+      .eq('id', id)
+      .select()
+      .maybeSingle();
+    if (error) throw new Error(`Failed to update report: ${error.message}`);
+    if (!data) return null;
+
+    const updatedItem = mapFeedbackRow(data as FeedbackRow);
+    const queue = readLocalQueue().filter((item) => item.id !== updatedItem.id);
+    writeLocalQueue([updatedItem, ...queue]);
     return updatedItem;
   },
 
@@ -153,7 +151,6 @@ export const feedbackService: FeedbackRepository = {
       const { error } = await supabase.from('feedback').delete().eq('id', id);
       if (error) throw new Error(`Failed to delete report: ${error.message}`);
     }
-    const existing = readLocalQueue();
-    writeLocalQueue(existing.filter((item) => item.id !== id));
+    writeLocalQueue(readLocalQueue().filter((item) => item.id !== id));
   },
 };
