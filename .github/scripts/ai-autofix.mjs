@@ -86,11 +86,11 @@ async function callModelWithRetry(model, retries = 1) {
   return null;
 }
 
-const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+const models = ['gemini-3.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash'];
 let aiData = null;
 for (const m of models) {
   console.log('Trying model:', m);
-  aiData = await callModelWithRetry(m, 3);
+  aiData = await callModelWithRetry(m, 5);
   if (aiData) break;
 }
 
