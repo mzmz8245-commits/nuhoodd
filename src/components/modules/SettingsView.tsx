@@ -10,6 +10,9 @@ import type {
 import type { TranslationBundle } from '../../i18n/translations';
 import {
   configureExternalPushSubscription,
+  getNotificationPermissionStatus,
+  isNativeCapacitorApp,
+  isNativeLocalNotificationsAvailable,
   registerNotificationServiceWorker,
   requestNotificationPermission,
   type ExternalPushStatus,
@@ -41,6 +44,7 @@ interface SettingsViewProps {
 }
 
 function getInitialPermissionStatus(): PermissionViewStatus {
+  if (isNativeCapacitorApp()) return 'idle';
   if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
   if (Notification.permission === 'granted') return 'enabled';
   if (Notification.permission === 'denied') return 'denied';
@@ -112,7 +116,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [apiKeySaved, setApiKeySaved] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
   const settings = t.settings;
-  const iosHomeScreenHint = isIOSDevice() && !isHomeScreenApp();
+  const iosHomeScreenHint =
+    isIOSDevice() && !isNativeCapacitorApp() && !isHomeScreenApp();
 
   useEffect(() => {
     try {
@@ -121,6 +126,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       setApiKey('');
     }
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    void getNotificationPermissionStatus().then(
+      (permission) => {
+        if (!active) return;
+        if (permission === 'granted') setPermissionStatus('enabled');
+        else if (permission === 'denied') setPermissionStatus('denied');
+        else if (permission === 'unsupported') setPermissionStatus('unsupported');
+      },
+      (error: unknown) => {
+        if (!active) return;
+        setPermissionStatus('error');
+        setRequestError(error instanceof Error ? error.message : settings.statusError);
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [settings.statusError]);
 
   const handleRequestNotificationPermission = async () => {
     setPermissionStatus('requesting');
@@ -147,6 +172,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }
 
     onNotificationsChange({ ...notifications, browserEnabled: true });
+    if (isNativeCapacitorApp()) {
+      setPermissionStatus('enabled');
+      return;
+    }
+
     void registerNotificationServiceWorker().catch((error: unknown) => {
       setRequestError(error instanceof Error ? error.message : settings.statusError);
     });
@@ -370,9 +400,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               type="checkbox"
               checked={notifications.browserEnabled}
               disabled={
-                typeof window === 'undefined' ||
-                !('Notification' in window) ||
-                Notification.permission !== 'granted'
+                isNativeCapacitorApp()
+                  ? !isNativeLocalNotificationsAvailable() || permissionStatus !== 'enabled'
+                  : typeof window === 'undefined' ||
+                    !('Notification' in window) ||
+                    Notification.permission !== 'granted'
               }
               onChange={(event) =>
                 onNotificationsChange({ ...notifications, browserEnabled: event.target.checked })

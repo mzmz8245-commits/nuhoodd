@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import type {
   FeedbackNotification,
   NotificationCategory,
@@ -159,8 +161,29 @@ export function saveNotificationCenter(notifications: FeedbackNotification[]): v
 export async function showSystemNotification(
   title: string,
   body: string,
-  tag: string
+  tag: string,
+  sound = true
 ): Promise<void> {
+  if (Capacitor.isNativePlatform()) {
+    if (!Capacitor.isPluginAvailable('LocalNotifications')) return;
+    const { display } = await LocalNotifications.checkPermissions();
+    if (display !== 'granted') return;
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: 2_000_000_000 + Math.floor(Date.now() % 147_483_647),
+          title,
+          body,
+          schedule: { at: new Date(Date.now() + 1_000) },
+          sound: sound ? 'default' : undefined,
+          foreground: true,
+          threadIdentifier: tag,
+          extra: { url: '/' },
+        },
+      ],
+    });
+    return;
+  }
   if (typeof window === 'undefined' || !('Notification' in window)) return;
   if (Notification.permission !== 'granted') return;
 
@@ -170,13 +193,14 @@ export async function showSystemNotification(
       await registration.showNotification(title, {
         body,
         tag,
+        silent: !sound,
         data: { url: '/' },
       });
       return;
     }
   }
 
-  new Notification(title, { body, tag });
+  new Notification(title, { body, tag, silent: !sound });
 }
 
 export async function getScheduledNotificationText(

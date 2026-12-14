@@ -58,10 +58,7 @@ export async function askAiCoach(
   } catch {
     savedApiKey = '';
   }
-  const apiKey =
-    savedApiKey ||
-    import.meta.env.VITE_GEMINI_API_KEY ||
-    '';
+  const apiKey = savedApiKey;
 
   if (!apiKey) {
     throw new Error(

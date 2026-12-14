@@ -35,6 +35,7 @@ import {
   saveNotificationCenter,
   showSystemNotification,
 } from './services/notificationService';
+import { isNativeCapacitorApp } from './services/pushNotificationService';
 
 const NOTIFICATION_TARGETS: Record<FeedbackNotification['category'], ModuleId> = {
   worship: 'worship',
@@ -72,8 +73,16 @@ export function App() {
 
       if (!notificationPreferences.enabled) return;
       if (notificationPreferences.soundEnabled && !muted) soundEngine.playComplete();
-      if (notificationPreferences.browserEnabled) {
-        void showSystemNotification(t.settings.notifications, notification.body, notification.id)
+      if (
+        notificationPreferences.browserEnabled &&
+        (!isNativeCapacitorApp() || notification.category === 'feedback')
+      ) {
+        void showSystemNotification(
+          t.settings.notifications,
+          notification.body,
+          notification.id,
+          false
+        )
           .then(() => setNotificationDeliveryError(null))
           .catch((error: unknown) => {
             setNotificationDeliveryError(

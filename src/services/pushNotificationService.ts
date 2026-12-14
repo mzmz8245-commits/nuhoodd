@@ -1,9 +1,36 @@
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { supabase } from './supabaseClient';
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
 
 export type NotificationPermissionResult = NotificationPermission | 'unsupported';
 export type ExternalPushStatus = 'ready' | 'unsupported' | 'not-configured' | 'storage-unavailable';
+
+export function isNativeCapacitorApp(): boolean {
+  return Capacitor.isNativePlatform();
+}
+
+export function isNativeLocalNotificationsAvailable(): boolean {
+  return isNativeCapacitorApp() && Capacitor.isPluginAvailable('LocalNotifications');
+}
+
+function mapNativePermission(permission: string): NotificationPermission {
+  if (permission === 'granted' || permission === 'denied') return permission;
+  return 'default';
+}
+
+export async function getNotificationPermissionStatus(): Promise<NotificationPermissionResult> {
+  if (isNativeCapacitorApp()) {
+    if (!isNativeLocalNotificationsAvailable()) return 'unsupported';
+    const { display } = await LocalNotifications.checkPermissions();
+    return mapNativePermission(display);
+  }
+  if (typeof window === 'undefined' || !('Notification' in window)) {
+    return 'unsupported';
+  }
+  return Notification.permission;
+}
 
 function decodeVapidKey(value: string): ArrayBuffer {
   const padding = '='.repeat((4 - (value.length % 4)) % 4);
@@ -17,6 +44,12 @@ function decodeVapidKey(value: string): ArrayBuffer {
 }
 
 export function requestNotificationPermission(): Promise<NotificationPermissionResult> {
+  if (isNativeCapacitorApp()) {
+    if (!isNativeLocalNotificationsAvailable()) return Promise.resolve('unsupported');
+    return LocalNotifications.requestPermissions().then(({ display }) =>
+      mapNativePermission(display)
+    );
+  }
   if (typeof window === 'undefined' || !('Notification' in window)) {
     return Promise.resolve('unsupported');
   }
@@ -25,11 +58,13 @@ export function requestNotificationPermission(): Promise<NotificationPermissionR
 }
 
 export async function registerNotificationServiceWorker(): Promise<void> {
+  if (isNativeCapacitorApp()) return;
   if (!('serviceWorker' in navigator)) return;
   await navigator.serviceWorker.register('/sw.js');
 }
 
 export async function configureExternalPushSubscription(): Promise<ExternalPushStatus> {
+  if (isNativeCapacitorApp()) return 'unsupported';
   if (typeof window.PushManager === 'undefined') return 'unsupported';
   if (!('serviceWorker' in navigator)) return 'unsupported';
   if (!VAPID_PUBLIC_KEY) return 'not-configured';

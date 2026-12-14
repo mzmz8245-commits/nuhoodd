@@ -6,6 +6,7 @@ import type {
   ScheduledNotificationCategory,
 } from '../types/nuhood';
 import { getScheduledNotificationText } from '../services/notificationService';
+import { synchronizeNativeScheduledReminders } from '../services/nativeNotificationService';
 
 const CATEGORY_ORDER: ScheduledNotificationCategory[] = [
   'worship',
@@ -50,6 +51,40 @@ export function useScheduledNotifications(
   preferencesRef.current = preferences;
   labelsRef.current = categoryLabels;
   onNotificationRef.current = onNotification;
+  const nativeScheduleSignature = JSON.stringify({
+    enabled: preferences.enabled,
+    browserEnabled: preferences.browserEnabled,
+    soundEnabled: preferences.soundEnabled,
+    categories: preferences.categories,
+    times: preferences.times,
+    language: store.preferences.language,
+    muted: store.preferences.muted,
+  });
+
+  useEffect(() => {
+    let active = true;
+    void synchronizeNativeScheduledReminders(
+      preferencesRef.current,
+      labelsRef.current,
+      storeRef.current
+    ).then(
+      () => {
+        if (active) setError(null);
+      },
+      (scheduleError: unknown) => {
+        if (active) {
+          setError(
+            scheduleError instanceof Error
+              ? scheduleError.message
+              : 'Unable to schedule native notifications.'
+          );
+        }
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [nativeScheduleSignature]);
 
   useEffect(() => {
     let active = true;
